@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="mr" class="curtain-locked">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>शुभविवाह निमंत्रण — चि. महेश व चि.सौ.कां. गौरवी</title>
+  <meta name="description" content="चाळके व वालकर परिवारातर्फे चि. महेश अनंत चाळके आणि चि.सौ.कां. गौरवी विलास वालकर यांच्या शुभविवाहाचे आग्रहाचे निमंत्रण. शुक्रवार, १८ डिसेंबर २०२६ रोजी दुपारी १२ वा. ३६ मि." />
+
+  <!-- Open Graph / WhatsApp Share Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="शुभविवाह निमंत्रण — चि. महेश व चि.सौ.कां. गौरवी" />
+  <meta property="og:description" content="शुक्रवार, १८ डिसेंबर २०२६ • १२:३६ दुपारी | अवधूत हॉल, दिवा (पूर्व), ठाणे. निमंत्रण पाहण्यासाठी क्लिक करा." />
+
+  <!-- Editorial Luxury & Elegant Marathi Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amita:wght@400;700&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Gotu&family=Hind:wght@400;500;600;700&family=Kalam:wght@400;700&family=Rozha+One&family=Tiro+Devanagari+Marathi:ital@0;1&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="curtain-locked">
+  <!-- Subtle Paper Grain & Shimmer Canvas -->
+  <div class="paper-grain" aria-hidden="true"></div>
+  <canvas id="shimmerCanvas" class="shimmer-canvas" aria-hidden="true"></canvas>
+
+  <!-- Scroll Progress Bar -->
+  <div class="scroll-progress-track" aria-hidden="true">
+    <div id="scrollProgressBar" class="scroll-progress-bar"></div>
+  </div>
+
+  <!-- =======================================================================
+       ROYAL ENVELOPE / WAX SEAL ENTRANCE CURTAIN
+  ======================================================================== -->
+  <div id="curtain" class="curtain" role="dialog" aria-modal="true" aria-label="Wedding Invitation Cover">
+    <div class="curtain-inner">
+      <div class="curtain-frame">
+        <div class="ganesha-curtain-wrap">
+          <img src="ganesha.png" alt="।। श्री गजानन प्रसन्न ।।" class="ganesha-curtain-icon" />
+        </div>
+        <p class="curtain-invocation" id="curtainInvocation">।। श्री गजानन प्रसन्न ।।</p>
+        <div class="curtain-hands-wrap">
+          <img src="wedding-hands.png" alt="वर व वधू मंगल हस्तमिलन" class="curtain-hands-icon" />
+        </div>
+        <p class="curtain-kicker">शुभविवाह निमंत्रण</p>
+        <h1 class="curtain-names">
+          <span id="curtainGroom">चि. महेश अनंत चाळके</span>
+          <span class="curtain-amp">&amp;</span>
+          <span id="curtainBride">चि.सौ.कां. गौरवी विलास वालकर</span>
+        </h1>
+        <p class="curtain-date" id="curtainDate">शुक्रवार, १८ डिसेंबर २०२६ &bull; १२:३६ दुपारी</p>
+
+        <button id="openInviteBtn" class="wax-seal-btn" type="button">
+          <span class="wax-seal-crest">
+            <svg viewBox="0 0 64 64" width="28" height="28" aria-hidden="true">
+              <path d="M32 10 C37 20, 48 22, 48 34 C48 44, 40 52, 32 54 C24 52, 16 44, 16 34 C16 22, 27 20, 32 10 Z" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="32" cy="34" r="6" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="wax-seal-label">निमंत्रण उघडा (Open Invitation)</span>
+          <span class="wax-seal-sub">मंगल संगीतासह • with music</span>
+        </button>
+
+        <button id="openSilentBtn" class="curtain-silent-link" type="button">
+          संगीताशिवाय पहा (Open without music)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       FLOATING MUSIC CONTROLLER
+  ======================================================================== -->
+  <div class="music-pill" id="musicPill" aria-live="polite">
+    <button id="musicToggleBtn" class="music-toggle-btn" type="button" aria-label="Toggle Background Music">
+      <span class="music-eq" id="musicEq" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </span>
+      <span class="music-status-text" id="musicStatusText">Music Off</span>
+    </button>
+  </div>
+
+  <audio id="bgAudio" src="music.mp3" loop preload="auto" playsinline webkit-playsinline></audio>
+  <audio id="preweddingAudio" src="prewedding-music.mp3" loop preload="auto" playsinline webkit-playsinline></audio>
+
+  <!-- =======================================================================
+       MAIN SCROLLABLE INVITATION
+  ======================================================================== -->
+  <main id="invitationMain" class="invitation-main">
+
+    <!-- 1. HERO, मंगलाचरण & मुख्य शुभमुहूर्त WITH LARGE TIME & COUNTDOWN -->
+    <section id="hero" class="section hero-section">
+      <div class="container">
+        <div class="luxury-card hero-card reveal">
+          <span class="corner corner-tl" aria-hidden="true"></span>
+          <span class="corner corner-tr" aria-hidden="true"></span>
+          <span class="corner corner-bl" aria-hidden="true"></span>
+          <span class="corner corner-br" aria-hidden="true"></span>
+
+          <div class="sacred-badge">
+            <div class="ganesha-hero-wrap">
+              <img src="ganesha.png" alt="।। श्री गजानन प्रसन्न ।।" class="ganesha-hero-icon" />
+            </div>
+            <svg class="lotus-ornament" viewBox="0 0 120 40" width="110" height="36" aria-hidden="true">
+              <path d="M60 4 C66 16, 66 26, 60 34 C54 26, 54 16, 60 4 Z" fill="currentColor"/>
+              <path d="M60 34 C48 28, 42 18, 44 10 C52 14, 57 24, 60 34 Z" fill="currentColor" opacity="0.75"/>
+              <path d="M60 34 C72 28, 78 18, 76 10 C68 14, 63 24, 60 34 Z" fill="currentColor" opacity="0.75"/>
+              <path d="M60 34 C38 33, 28 24, 28 17 C38 19, 48 25, 60 34 Z" fill="currentColor" opacity="0.5"/>
+              <path d="M60 34 C82 33, 92 24, 92 17 C82 19, 72 25, 60 34 Z" fill="currentColor" opacity="0.5"/>
+              <line x1="6" y1="34" x2="42" y2="34" stroke="currentColor" stroke-width="0.9" opacity="0.6"/>
+              <line x1="78" y1="34" x2="114" y2="34" stroke="currentColor" stroke-width="0.9" opacity="0.6"/>
+            </svg>
+            <p class="invocation-heading">मंगलाचरण</p>
+            <ul id="invocationsList" class="invocations-list">
+              <!-- Populated from config.js -->
+            </ul>
+          </div>
+
+          <p class="hero-family-banner">
+            <span id="heroGroomFamily">चाळके परिवार</span>
+            <span class="dot-sep">&bull;</span>
+            <span id="heroBrideFamily">वालकर परिवार</span>
+          </p>
+          <p class="hero-kicker-title" id="invitationHeading">शुभविवाह निमंत्रण</p>
+          <p class="hero-subtitle" id="headerSubtitle">
+            सप्रेम नमस्कार, वि.वि. आमचे येथे कै. आनंदीबाई नारायण चाळके यांचा नातू चि. महेश आणि चि.सौ.कां. गौरवी यांचा शुभविवाह आयोजित केला आहे.
+          </p>
+
+          <!-- Couple Names -->
+          <div class="hero-names-block">
+            <h1 class="couple-name-display" id="heroGroomName">चि. महेश अनंत चाळके</h1>
+            <div class="ampersand-divider">
+              <span class="line"></span>
+              <span class="script-amp">शुभविवाह</span>
+              <span class="line"></span>
+            </div>
+            <h1 class="couple-name-display" id="heroBrideName">चि.सौ.कां. गौरवी विलास वालकर</h1>
+          </div>
+
+          <!-- Poetic Verse Card -->
+          <div class="verse-box" id="verseBox">
+            <!-- Populated from config.js -->
+          </div>
+
+          <!-- Arch Framed Hero Portrait -->
+          <div class="hero-arch-wrap">
+            <div class="hero-arch-frame">
+              <div class="hero-arch-inner">
+                <svg class="hero-mandala-halo" viewBox="0 0 260 260" aria-hidden="true">
+                  <circle cx="130" cy="130" r="118" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="5 7" opacity="0.5"/>
+                  <circle cx="130" cy="130" r="96" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.38"/>
+                  <circle cx="130" cy="130" r="74" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 6" opacity="0.45"/>
+                  <g fill="currentColor" opacity="0.42">
+                    <path d="M130 6 Q137 22 130 30 Q123 22 130 6 Z"/>
+                    <path d="M130 254 Q137 238 130 230 Q123 238 130 254 Z"/>
+                    <path d="M6 130 Q22 137 30 130 Q22 123 6 130 Z"/>
+                    <path d="M254 130 Q238 137 230 130 Q238 123 254 130 Z"/>
+                    <path d="M42 42 Q56 50 60 60 Q50 56 42 42 Z"/>
+                    <path d="M218 42 Q204 50 200 60 Q210 56 218 42 Z"/>
+                    <path d="M42 218 Q56 210 60 200 Q50 204 42 218 Z"/>
+                    <path d="M218 218 Q204 210 200 200 Q210 204 218 218 Z"/>
+                  </g>
+                </svg>
+                <img id="heroPhotoImg" src="couple-hero.png" alt="वर व वधू छायाचित्र" class="hero-photo" />
+              </div>
+            </div>
+            <p class="hero-photo-caption" id="heroCaption">महेश आणि गौरवी • शुभविवाह</p>
+          </div>
+
+          <!-- MAIN TIME SHOWN LARGE ON THE CARD + COUNTDOWN + ADD TO CALENDAR -->
+          <div class="muhurat-spotlight" id="muhuratSpotlight">
+            <p class="muhurat-kicker" id="mainEventLabel">शुभविवाह मुहूर्त • मिती मार्गशीर्ष ५, शके १९४८</p>
+            <p class="muhurat-date" id="mainEventDate">शुक्रवार, दिनांक १८ डिसेंबर २०२६</p>
+            <div class="muhurat-time-large" id="mainEventTime">१२:३६ दुपारी</div>
+            <p class="muhurat-time-en" id="mainEventTimeSub">12:36 PM IST</p>
+            <p class="muhurat-tz" id="mainEventTz">भारतीय प्रमाणवेळ (IST)</p>
+
+            <!-- Live Countdown -->
+            <div class="countdown-grid" id="countdownGrid" aria-label="Countdown to Wedding">
+              <div class="countdown-box">
+                <span class="cd-num" id="cdDays">00</span>
+                <span class="cd-label">दिवस (Days)</span>
+              </div>
+              <div class="countdown-sep">:</div>
+              <div class="countdown-box">
+                <span class="cd-num" id="cdHours">00</span>
+                <span class="cd-label">तास (Hrs)</span>
+              </div>
+              <div class="countdown-sep">:</div>
+              <div class="countdown-box">
+                <span class="cd-num" id="cdMins">00</span>
+                <span class="cd-label">मिनिटे (Min)</span>
+              </div>
+              <div class="countdown-sep">:</div>
+              <div class="countdown-box">
+                <span class="cd-num" id="cdSecs">00</span>
+                <span class="cd-label">सेकंद (Sec)</span>
+              </div>
+            </div>
+            <p class="countdown-status-msg" id="countdownStatusMsg" hidden></p>
+
+            <!-- Add to Calendar Controls -->
+            <div class="calendar-actions">
+              <a id="mainGoogleCalBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-gold">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <rect x="3" y="4" width="18" height="18" rx="2"/>
+                  <line x1="16" y1="2" x2="16" y2="6"/>
+                  <line x1="8" y1="2" x2="8" y2="6"/>
+                  <line x1="3" y1="10" x2="21" y2="10"/>
+                  <path d="M12 14v4M10 16h4"/>
+                </svg>
+                Add to Google Calendar
+              </a>
+            </div>
+          </div>
+
+          <div class="scroll-cue">
+            <span>पुढे पहा • Scroll to Explore</span>
+            <span class="scroll-arrow">&#8595;</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. THE COUPLE & FAMILIES -->
+    <section id="families" class="section families-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker">दोन परिवारांचा मंगल संगम</p>
+          <h2 class="section-title">वर व वधू परिचय</h2>
+          <div class="ornament-divider"><span></span></div>
+        </div>
+
+        <div class="families-grid">
+          <!-- Groom Card -->
+          <article class="family-card reveal">
+            <span class="family-role">वर (The Groom)</span>
+            <h3 class="family-person-name" id="groomFullNameCard">चि. महेश अनंत चाळके</h3>
+            <p class="family-parents" id="groomParentsCard"></p>
+            <div class="family-house-pill">
+              <span class="house-label">वराचा परिवार</span>
+              <strong id="groomFamilyNameCard">चाळके परिवार</strong>
+            </div>
+          </article>
+
+          <div class="families-crest families-emblem-wrap">
+            <img src="shubh-vivah-emblem.png" alt="शुभविवाह" class="families-emblem-img" />
+          </div>
+
+          <!-- Bride Card -->
+          <article class="family-card reveal">
+            <span class="family-role">वधू (The Bride)</span>
+            <h3 class="family-person-name" id="brideFullNameCard">चि.सौ.कां. गौरवी विलास वालकर</h3>
+            <p class="family-parents" id="brideParentsCard"></p>
+            <div class="family-house-pill">
+              <span class="house-label">वधूचा परिवार</span>
+              <strong id="brideFamilyNameCard">वालकर परिवार</strong>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2B. आपले स्नेहांकित, नातेवाईक व आप्तेष्ट, निमंत्रक, व्यवस्थापक व बालगोपाळ -->
+    <section id="relatives" class="section relatives-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker">स्नेहीजन व परिवारातर्फे आग्रहाचे निमंत्रण</p>
+          <h2 class="section-title">आपले स्नेहांकित व आप्तेष्ट</h2>
+          <div class="ornament-divider"><span></span></div>
+        </div>
+
+        <div class="relatives-grid">
+          <!-- आपले स्नेहांकित -->
+          <article class="info-luxury-card reveal">
+            <p class="info-card-tag">निमंत्रक कुटुंबीय</p>
+            <h3 class="info-card-title">आपले स्नेहांकित</h3>
+            <ul id="snehaankitList" class="elegant-list"></ul>
+            <p id="snehaankitNote" class="info-card-footnote"></p>
+          </article>
+
+          <!-- नातेवाईक व आप्तेष्ट -->
+          <article class="info-luxury-card reveal">
+            <p class="info-card-tag">आदरणीय आप्तेष्ट</p>
+            <h3 class="info-card-title">नातेवाईक व आप्तेष्ट</h3>
+            <ul id="relativesList" class="elegant-list"></ul>
+          </article>
+
+          <!-- समस्त परिवार -->
+          <article class="info-luxury-card info-card-wide reveal">
+            <p class="info-card-tag">परिवार वृंद</p>
+            <h3 class="info-card-title">समस्त परिवार</h3>
+            <p id="samastParivarText" class="parivar-paragraph"></p>
+          </article>
+
+          <!-- निमंत्रक -->
+          <article class="info-luxury-card reveal">
+            <p class="info-card-tag">सस्नेह निमंत्रक</p>
+            <h3 class="info-card-title">निमंत्रक</h3>
+            <p id="nimantrakText" class="parivar-paragraph"></p>
+          </article>
+
+          <!-- व्यवस्थापक -->
+          <article class="info-luxury-card reveal">
+            <p class="info-card-tag">सहकार्य व व्यवस्थापन</p>
+            <h3 class="info-card-title">व्यवस्थापक</h3>
+            <ul id="vyavasthapakList" class="elegant-list"></ul>
+          </article>
+
+          <!-- बालगोपाळ -->
+          <article class="info-luxury-card info-card-wide info-card-balgopal reveal">
+            <p class="info-card-tag">बालगोपाळांचा प्रेमळ आग्रह</p>
+            <h3 class="info-card-title" id="balgopalTitle">आमच्या दादाच्या, मामाच्या लग्नाला यायचं हं...!</h3>
+            <p id="balgopalText" class="balgopal-names"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. कार्यक्रमांचे वेळापत्रक व स्थळे -->
+    <section id="ceremonies" class="section ceremonies-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker">मंगल सोहळे</p>
+          <h2 class="section-title">कार्यक्रमांचे वेळापत्रक व स्थळे</h2>
+          <p class="section-desc">साखरपुडा, हळदी समारंभ, शुभविवाह सोहळा आणि सत्यनारायणाची पूजा — सर्व कार्यक्रमांची माहिती व कॅलेंडर रिमाइंडर.</p>
+          <div class="ornament-divider"><span></span></div>
+        </div>
+
+        <div id="ceremoniesGrid" class="ceremonies-grid">
+          <!-- Populated dynamically from config.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. स्वागत व शुभाशीर्वाद / RECEPTION TIMES -->
+    <section id="hospitality" class="section hospitality-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker">आदरतिथ्य व शुभाशीर्वाद</p>
+          <h2 class="section-title" id="hospitalitySectionTitle">स्वागत व शुभाशीर्वाद वेळ</h2>
+          <div class="ornament-divider"><span></span></div>
+        </div>
+
+        <div class="hospitality-grid">
+          <!-- Welcome Card -->
+          <article class="hospitality-card reveal">
+            <div class="hosp-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M24 6 C18 14, 18 22, 24 28 C30 22, 30 14, 24 6 Z"/>
+                <path d="M12 24 C12 34, 17 40, 24 40 C31 40, 36 34, 36 24 Z"/>
+                <line x1="16" y1="44" x2="32" y2="44"/>
+              </svg>
+            </div>
+            <p class="hosp-tag" id="welcomeTag">स्वागत वेळ (Welcome)</p>
+            <h3 class="hosp-title" id="welcomeTitle">वर-वधू स्वागत व अक्षता पूर्व तयारी</h3>
+            <p class="hosp-date" id="welcomeDate">शुक्रवार, १८ डिसेंबर २०२६</p>
+            <p class="hosp-time" id="welcomeTime">सकाळी ११:३० वा. पासून</p>
+            <p class="hosp-detail" id="welcomeDetail"></p>
+          </article>
+
+          <!-- Reception Card -->
+          <article class="hospitality-card hospitality-card-featured reveal">
+            <div class="hosp-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6">
+                <path d="M10 10 L14 24 C15 28, 21 28, 22 24 L24 10 Z"/>
+                <line x1="17" y1="27" x2="17" y2="40"/>
+                <line x1="12" y1="40" x2="22" y2="40"/>
+                <path d="M26 10 L28 24 C29 28, 35 28, 36 24 L38 10 Z"/>
+                <line x1="32" y1="27" x2="32" y2="40"/>
+                <line x1="27" y1="40" x2="37" y2="40"/>
+              </svg>
+            </div>
+            <p class="hosp-tag" id="receptionTag">शुभाशीर्वाद व स्नेहभोजन (Reception)</p>
+            <h3 class="hosp-title" id="receptionTitle">शुभाशीर्वाद सोहळा व प्रीतीभोजन</h3>
+            <p class="hosp-date" id="receptionDate">शुक्रवार, १८ डिसेंबर २०२६</p>
+            <p class="hosp-time" id="receptionTime">दुपारी १:०० वा. पासून</p>
+            <p class="hosp-detail" id="receptionDetail"></p>
+            <div class="hosp-cal-row">
+              <a id="receptionGoogleCalBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-text-gold">
+                + Add Reception to Calendar
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. VENUE ADDRESS & GOOGLE MAP LOCATION -->
+    <section id="venue" class="section venue-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="section-kicker">विवाह स्थळ व पत्ता</p>
+          <h2 class="section-title">विवाह स्थळ आणि Google Map</h2>
+          <div class="ornament-divider"><span></span></div>
+        </div>
+
+        <div class="venue-card reveal">
+          <div class="venue-info">
+            <span class="venue-badge">मुख्य विवाह स्थळ</span>
+            <h3 class="venue-name" id="venueName">अवधूत हॉल (Avadhoot Hall)</h3>
+
+            <div class="venue-address-block">
+              <p class="address-label">पत्ता (Address)</p>
+              <p class="address-lines" id="venueAddress"></p>
+              <p class="venue-landmark" id="venueLandmark"></p>
+            </div>
+
+            <div class="venue-actions">
+              <a id="googleMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-gold">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M12 21s-7-6.5-7-11.5A7 7 0 0 1 19 9.5C19 14.5 12 21 12 21z"/>
+                  <circle cx="12" cy="9.5" r="2.5"/>
+                </svg>
+                Open Google Map Location
+              </a>
+              <button id="copyAddressBtn" type="button" class="btn-outline">
+                पत्ता कॉपी करा (Copy Address)
+              </button>
+            </div>
+
+            <div id="otherLocationsBox" class="other-locations-box"></div>
+          </div>
+
+          <div class="venue-map-wrap">
+            <iframe
+              id="googleMapsEmbed"
+              class="venue-map-iframe"
+              title="विवाह स्थळ Google Map"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen>
+            </iframe>
+            <div id="mapFallbackOverlay" class="map-fallback" hidden>
+              <p>नकाशा पाहण्यासाठी खालील बटनावर क्लिक करा.</p>
+              <a id="googleMapsFallbackLink" href="#" target="_blank" rel="noopener noreferrer" class="btn-gold">
+                Open in Google Maps
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. THANK YOU NOTE & THANK YOU MESSAGE -->
+    <section id="thank-you" class="section thankyou-section">
+      <div class="container">
+        <div class="thankyou-card reveal">
+          <span class="corner corner-tl" aria-hidden="true"></span>
+          <span class="corner corner-tr" aria-hidden="true"></span>
+          <span class="corner corner-bl" aria-hidden="true"></span>
+          <span class="corner corner-br" aria-hidden="true"></span>
+
+          <p class="section-kicker">सस्नेह निरोप</p>
+          <h2 class="thankyou-title" id="thankYouTitle">मनःपूर्वक आभार व सस्नेह विनंती</h2>
+          <div class="ornament-divider"><span></span></div>
+
+          <blockquote class="thankyou-message" id="thankYouMessage"></blockquote>
+
+          <p class="thankyou-signature" id="thankYouSignature"></p>
+
+          <div class="share-invite-bar">
+            <button id="shareInviteBtn" type="button" class="btn-outline">
+              निमंत्रण लिंक शेअर करा (Share Link)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7B. PRE-WEDDING SHOOT PINNED SCROLL SLIDER -->
+    <section id="prewedding-gallery" class="prewedding-stack" aria-label="प्री-वेडिंग फोटो गॅलरी">
+      <div class="prewedding-pin" id="preweddingPin">
+        <div class="prewedding-ttl" id="preweddingTtl">
+          <p class="section-kicker">प्री-वेडिंग शूट • Pre-Wedding Shoot</p>
+          <h2 class="section-title">प्री-वेडिंग फोटो गॅलरी</h2>
+          <p class="section-desc">स्क्रोल करत रहा — प्रत्येक फोटो पानांसारखा पुढे येईल.</p>
+        </div>
+        <div class="prewedding-reel" id="preweddingReel">
+          <div class="prewedding-hint hide" id="preweddingHint">Keep scrolling ↓</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p id="footerMonogram">म &amp; गौ &bull; चाळके परिवार आणि वालकर परिवार</p>
+    <p class="footer-credit">- MADE BY SUSHANT -</p>
+  </footer>
+
+  <!-- =======================================================================
+       PHOTO LIGHTBOX MODAL
+  ======================================================================== -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Photo Lightbox" hidden>
+    <button id="lightboxClose" class="lightbox-close" type="button" aria-label="Close photo">&times;</button>
+    <button id="lightboxPrev" class="lightbox-nav lightbox-prev" type="button" aria-label="Previous photo">&#8249;</button>
+    <figure class="lightbox-figure">
+      <img id="lightboxImg" src="" alt="" />
+      <figcaption id="lightboxCaption"></figcaption>
+    </figure>
+    <button id="lightboxNext" class="lightbox-nav lightbox-next" type="button" aria-label="Next photo">&#8250;</button>
+  </div>
+
+  <!-- =======================================================================
+       HOST CUSTOMIZER DRAWER (?customize=true)
+  ======================================================================== -->
+  <aside id="customizerPanel" class="customizer-panel" hidden aria-label="Invitation Customizer">
+    <div class="customizer-header">
+      <div>
+        <h3>Host Studio</h3>
+        <p>Live-edit details &amp; export <code>config.js</code></p>
+      </div>
+      <button id="closeCustomizerBtn" type="button" class="customizer-close">&times;</button>
+    </div>
+    <form id="customizerForm" class="customizer-form">
+      <label>वर (Groom Full Name) <input name="groomFullName" type="text" /></label>
+      <label>वर परिवार (Groom Family Name) <input name="groomFamilyName" type="text" /></label>
+      <label>वराची ओळख (Groom Parents/Address) <textarea name="groomParents" rows="2"></textarea></label>
+      <label>वधू (Bride Full Name) <input name="brideFullName" type="text" /></label>
+      <label>वधू परिवार (Bride Family Name) <input name="brideFamilyName" type="text" /></label>
+      <label>वधूची ओळख (Bride Parents/Address) <textarea name="brideParents" rows="2"></textarea></label>
+      <label>मुख्य दिनांक (Main Date Display) <input name="mainDateDisplay" type="text" /></label>
+      <label>मुख्य वेळ (Main Time Large) <input name="mainTimeDisplay" type="text" /></label>
+      <label>Countdown ISO DateTime <input name="mainIso" type="text" /></label>
+
+      <fieldset>
+        <legend>हळदी समारंभ (Haladi)</legend>
+        <label>दिनांक <input name="haladiDate" type="text" /></label>
+        <label>वेळ <input name="haladiTime" type="text" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>शुभविवाह (Wedding)</legend>
+        <label>दिनांक <input name="weddingDate" type="text" /></label>
+        <label>वेळ <input name="weddingTime" type="text" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>सत्यनारायणाची पूजा</legend>
+        <label>दिनांक <input name="satyaDate" type="text" /></label>
+        <label>वेळ <input name="satyaTime" type="text" /></label>
+      </fieldset>
+      <fieldset>
+        <legend>स्वागत व शुभाशीर्वाद (Welcome &amp; Reception)</legend>
+        <label>स्वागत वेळ (Welcome Time) <input name="welcomeTime" type="text" /></label>
+        <label>शुभाशीर्वाद दिनांक (Reception Date) <input name="receptionDate" type="text" /></label>
+        <label>शुभाशीर्वाद वेळ (Reception Time) <input name="receptionTime" type="text" /></label>
+      </fieldset>
+
+      <label>विवाह स्थळ (Venue Name) <input name="venueName" type="text" /></label>
+      <label>पत्ता ओळ १ (Address Line 1) <input name="addressLine1" type="text" /></label>
+      <label>पत्ता ओळ २ (Address Line 2) <input name="addressLine2" type="text" /></label>
+      <label>Google Map Location URL <input name="googleMapsUrl" type="url" /></label>
+      <label>Thank You Note Title <input name="thankYouTitle" type="text" /></label>
+      <label>Thank You Message <textarea name="thankYouMessage" rows="3"></textarea></label>
+
+      <div class="customizer-actions">
+        <button id="downloadConfigBtn" type="button" class="btn-gold">Download config.js</button>
+      </div>
+    </form>
+  </aside>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
