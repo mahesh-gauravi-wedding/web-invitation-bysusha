@@ -330,7 +330,7 @@
           img.src = src;
           img.alt = `${item.name} ${sIdx + 1}`;
           img.className = `ceremony-slide${sIdx === 0 ? " is-active" : ""}`;
-          img.loading = sIdx === 0 ? "eager" : "lazy";
+          img.loading = "eager";
           slider.appendChild(img);
           slideEls.push(img);
         });
@@ -344,12 +344,13 @@
           dotEls.forEach((d, i) => d.classList.toggle("is-active", i === activeSlide));
         }
 
-        let autoTimer = setInterval(() => goToSlide(activeSlide + 1), 3200);
+        const slideInterval = Number(item.slideIntervalMs) > 0 ? Number(item.slideIntervalMs) : 3200;
+        let autoTimer = setInterval(() => goToSlide(activeSlide + 1), slideInterval);
         ceremonySlideTimers.push(autoTimer);
 
         function restartTimer() {
           clearInterval(autoTimer);
-          autoTimer = setInterval(() => goToSlide(activeSlide + 1), 3200);
+          autoTimer = setInterval(() => goToSlide(activeSlide + 1), slideInterval);
           ceremonySlideTimers.push(autoTimer);
         }
 
@@ -409,7 +410,9 @@
           { passive: true }
         );
 
-        slider.append(prevBtn, nextBtn, dotsWrap);
+        if (!item.hideControls) {
+          slider.append(prevBtn, nextBtn, dotsWrap);
+        }
         card.append(slider);
       } else if (item.photo) {
         const photoWrap = document.createElement("div");
@@ -1503,7 +1506,7 @@
 
       if (hint) hint.classList.add("hide");
       clearTimeout(idleT);
-      idleT = setTimeout(showHint, 5000);
+      idleT = setTimeout(showHint, 3000);
     }
 
     // Menu links jump straight to a section without the speed limit

@@ -155,10 +155,12 @@ body {
 
 .curtain-kicker {
   margin: 0 0 12px;
-  font-size: 0.78rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(250, 246, 240, 0.75);
+  font-family: 'Hind', 'Gotu', 'Tiro Devanagari Marathi', sans-serif;
+  font-weight: 500;
+  font-size: clamp(0.92rem, 3.6vw, 1.02rem);
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(250, 246, 240, 0.84);
 }
 
 .curtain-names {
@@ -216,11 +218,11 @@ body {
 }
 
 .wax-seal-label {
-  font-family: var(--font-ceremony);
+  font-family: 'Hind', 'Gotu', 'Tiro Devanagari Marathi', sans-serif;
   font-weight: 700;
-  font-size: 0.85rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: clamp(0.96rem, 3.7vw, 1.06rem);
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .wax-seal-sub {
@@ -651,8 +653,10 @@ body {
 
 .hero-photo-caption {
   margin: 12px 0 0;
-  font-family: var(--font-script);
-  font-size: 1.55rem;
+  font-family: 'Gotu', 'Hind', 'Tiro Devanagari Marathi', serif;
+  font-weight: 400;
+  font-size: clamp(1.18rem, 4.4vw, 1.38rem);
+  letter-spacing: 0;
   color: var(--gold-dark);
 }
 
@@ -846,10 +850,12 @@ body {
 }
 
 .house-label {
-  font-size: 0.68rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: rgba(250, 246, 240, 0.78);
+  font-family: 'Hind', 'Gotu', 'Tiro Devanagari Marathi', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: rgba(250, 246, 240, 0.82);
 }
 
 .family-house-pill strong {
@@ -915,12 +921,13 @@ body {
 .ceremony-badge {
   display: inline-block;
   margin: 0 auto 12px;
-  padding: 4px 12px;
+  padding: 5px 15px;
   border-radius: 999px;
-  font-family: var(--font-ceremony);
-  font-size: 0.68rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: 'Hind', 'Gotu', 'Tiro Devanagari Marathi', sans-serif;
+  font-weight: 600;
+  font-size: clamp(0.86rem, 3.3vw, 0.96rem);
+  letter-spacing: 0;
+  text-transform: none;
   background: rgba(198, 161, 91, 0.16);
   color: var(--gold-dark);
 }
@@ -1054,10 +1061,11 @@ body {
 
 .hosp-tag {
   margin: 0 0 6px;
-  font-family: var(--font-ceremony);
-  font-size: 0.74rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  font-family: 'Hind', 'Gotu', 'Tiro Devanagari Marathi', sans-serif;
+  font-weight: 600;
+  font-size: clamp(0.92rem, 3.6vw, 1.04rem);
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--gold-dark);
 }
 
@@ -1177,10 +1185,11 @@ body {
 
 .venue-badge {
   display: inline-block;
-  font-family: var(--font-ceremony);
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
+  font-family: 'Hind', 'Gotu', 'Tiro Devanagari Marathi', sans-serif;
+  font-weight: 600;
+  font-size: clamp(0.88rem, 3.4vw, 0.98rem);
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--gold-dark);
   margin-bottom: 10px;
 }
@@ -1204,10 +1213,11 @@ body {
 
 .address-label {
   margin: 0 0 6px;
-  font-size: 0.72rem;
+  font-family: 'Hind', 'Gotu', 'Tiro Devanagari Marathi', sans-serif;
+  font-size: 0.88rem;
   font-weight: 600;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--gold-dark);
 }
 
@@ -1596,9 +1606,9 @@ body {
    ========================================================================== */
 .invocation-heading {
   margin: 0 0 8px;
-  font-family: var(--font-ceremony);
-  font-size: 0.78rem;
-  letter-spacing: 0.2em;
+  font-family: 'Hind', 'Gotu', 'Tiro Devanagari Marathi', sans-serif;
+  font-size: 0.94rem;
+  letter-spacing: 0;
   color: var(--burgundy);
   font-weight: 600;
 }
@@ -1692,10 +1702,11 @@ body {
 
 .info-card-tag {
   margin: 0 0 6px;
-  font-family: var(--font-ceremony);
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  font-family: 'Hind', 'Gotu', 'Tiro Devanagari Marathi', sans-serif;
+  font-weight: 600;
+  font-size: clamp(0.92rem, 3.6vw, 1.04rem);
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--gold-dark);
 }
 
@@ -2272,8 +2283,7 @@ body {
   line-height: 1.72;
 }
 
-.script-amp,
-.hero-photo-caption {
+.script-amp {
   font-family: var(--font-script);
   font-style: normal;
   line-height: 1.85;
@@ -2312,7 +2322,12 @@ body {
 }
 
 .hero-photo-caption {
-  font-size: 1.25rem;
+  font-family: 'Gotu', 'Hind', 'Tiro Devanagari Marathi', serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: clamp(1.18rem, 4.4vw, 1.38rem);
+  line-height: 1.6;
+  letter-spacing: 0;
 }
 
 .script-amp {
@@ -2361,7 +2376,7 @@ body {
   justify-content: center;
   align-items: center;
   padding: 0;
-  margin: -22px auto -24px;
+  margin: -12px auto -10px;
   pointer-events: none;
   animation: none;
 }
@@ -2373,6 +2388,100 @@ body {
   /* Crisp royal sindoor burgundy tint on ivory background, no glow or animation */
   filter: brightness(0) saturate(100%) invert(14%) sepia(46%) saturate(2600%) hue-rotate(326deg) brightness(86%);
   animation: none;
+}
+
+/* ==========================================================================
+   GROOM & BRIDE 3D POP-OUT PORTRAIT CARDS (NO BEHIND RING, NO HOVER ANIM)
+   ========================================================================== */
+.family-card.family-card--groom,
+.family-card.family-card--bride {
+  position: relative;
+  overflow: visible;
+  text-align: left;
+}
+
+.family-card.family-card--groom {
+  margin-top: clamp(56px, 13vw, 82px);
+  padding: clamp(20px, 3.6vw, 24px) clamp(12px, 3vw, 18px) clamp(18px, 3.4vw, 22px) clamp(152px, 42vw, 208px);
+}
+
+.family-card.family-card--bride {
+  margin-top: clamp(24px, 6vw, 44px);
+  padding: clamp(15px, 2.8vw, 18px) clamp(162px, 44vw, 212px) clamp(15px, 2.8vw, 18px) clamp(12px, 3vw, 18px);
+}
+
+.family-card.family-card--groom::after,
+.family-card.family-card--bride::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 10px;
+  border-radius: 0 0 var(--radius-card) var(--radius-card);
+  border-bottom: 1.5px solid rgba(232, 201, 126, 0.65);
+  background: linear-gradient(180deg, transparent, rgba(45, 9, 17, 0.94));
+  pointer-events: none;
+  z-index: 4;
+}
+
+.family-card-body {
+  position: relative;
+  z-index: 3;
+}
+
+.family-card--groom .family-role,
+.family-card--bride .family-role {
+  margin-bottom: 6px;
+}
+
+.family-card--groom .family-person-name,
+.family-card--bride .family-person-name {
+  font-size: clamp(1.12rem, 4vw, 1.48rem);
+  margin-bottom: 6px;
+  line-height: 1.2;
+}
+
+.family-card--bride .family-person-name {
+  font-size: clamp(1.04rem, 3.65vw, 1.38rem);
+}
+
+.family-card--groom .family-parents,
+.family-card--bride .family-parents {
+  font-size: clamp(0.74rem, 2.8vw, 0.85rem);
+  line-height: 1.48;
+  margin-bottom: 10px;
+}
+
+.family-card--groom .family-house-pill,
+.family-card--bride .family-house-pill {
+  padding: 7px 14px;
+}
+
+.groom-popout-img {
+  position: absolute;
+  left: clamp(-16px, -3.5vw, -12px);
+  bottom: 2px;
+  width: clamp(156px, 43vw, 206px);
+  height: auto;
+  max-width: none;
+  display: block;
+  z-index: 2;
+  filter: drop-shadow(8px 10px 16px rgba(16, 3, 6, 0.56));
+  pointer-events: none;
+}
+
+.bride-popout-img {
+  position: absolute;
+  right: clamp(-18px, -4vw, -12px);
+  bottom: 2px;
+  width: clamp(190px, 50vw, 232px);
+  height: auto;
+  max-width: none;
+  display: block;
+  z-index: 2;
+  filter: drop-shadow(-8px 10px 16px rgba(16, 3, 6, 0.56));
+  pointer-events: none;
 }
 
 /* ==========================================================================
@@ -2682,7 +2791,7 @@ body {
    ========================================================================== */
 .ceremony-slider {
   position: relative;
-  aspect-ratio: 4 / 3.4;
+  aspect-ratio: 16 / 10;
   background: #FAF3E7;
 }
 
@@ -2692,9 +2801,9 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 16%;
+  object-position: center;
   opacity: 0;
-  transition: opacity 0.65s ease;
+  transition: opacity 0.5s ease;
   animation: none;
   pointer-events: none;
 }
@@ -2803,6 +2912,39 @@ body {
   margin: 0 auto;
   max-width: 360px;
   font-size: 0.88rem;
+}
+
+.prewedding-scroll-cue {
+  margin: 8px auto 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: clamp(0.7rem, 2.8vw, 0.78rem);
+  font-weight: 500;
+  color: var(--gold-dark);
+  background: rgba(198, 161, 91, 0.12);
+  border: 1px solid rgba(198, 161, 91, 0.3);
+  padding: 3px 12px;
+  border-radius: 999px;
+}
+
+.prewedding-scroll-arrow {
+  display: inline-block;
+  font-size: 0.88rem;
+  line-height: 1;
+  color: var(--burgundy);
+  animation: reelArrowBounce 1.1s ease-in-out infinite;
+}
+
+@keyframes reelArrowBounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(4px);
+  }
 }
 
 .prewedding-reel {
