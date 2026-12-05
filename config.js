@@ -52,6 +52,7 @@ window.WEDDING_CONFIG = {
     timezoneLabel: "भारतीय प्रमाणवेळ (IST)",
     isoDateTime: "2026-12-18T12:36:00+05:30",
     endIsoDateTime: "2026-12-18T15:00:00+05:30",
+    forceCountdownEnded: false,
     calendarTitle: "महेश आणि गौरवी — शुभविवाह सोहळा (Mahesh & Gauravi Wedding)",
     calendarDescription:
       "चाळके व वालकर परिवारातर्फे चि. महेश आणि चि.सौ.कां. गौरवी यांच्या शुभविवाह सोहळ्यास सहपरिवार अगत्य येण्याचे आग्रहाचे निमंत्रण. स्थळ: अवधूत हॉल, दिवा (पूर्व), ठाणे."
@@ -230,6 +231,9 @@ window.WEDDING_CONFIG = {
   media: {
     musicUrl: "music.mp3",
     musicTitle: "सर सुखाची ही श्रावणी",
+    // लग्नाला १ दिवस उरल्यास व त्यानंतरही (<= 1 day left & after countdown)
+    finalDayMusicUrl: "mangalashtaka.mp3",
+    finalDayMusicTitle: "मंगलाष्टके • Mangalashtaka",
     // प्री-वेडिंग सेक्शनसाठी दुसरे गाणे (Place your second song as `prewedding-music.mp3`)
     preWeddingMusicUrl: "prewedding-music.mp3",
     preWeddingMusicTitle: "अल्फाज (Alfaaz)",

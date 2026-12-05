@@ -296,7 +296,7 @@
       };
 
       const gLink = document.createElement("a");
-      gLink.className = "btn-text-gold";
+      gLink.className = "btn-text-gold ceremony-cal-link";
       gLink.href = buildGoogleCalendarUrl(calPayload);
       gLink.target = "_blank";
       gLink.rel = "noopener noreferrer";
@@ -305,6 +305,7 @@
       calActions.append(gLink);
 
       if (item.mapUrl) {
+        calActions.classList.add("has-map");
         const mapBtn = document.createElement("a");
         mapBtn.className = "btn-text-gold";
         mapBtn.href = item.mapUrl;
@@ -564,19 +565,29 @@
 
     if (Number.isNaN(targetMs)) return;
 
-    const diff = targetMs - Date.now();
+    const forceEnded = Boolean(config.mainEvent && config.mainEvent.forceCountdownEnded);
+    const diff = forceEnded ? 0 : targetMs - Date.now();
+    const isFinalDay = forceEnded || diff <= 86400000;
+    MusicPlayer.setFinalDayMode(isFinalDay);
     if (diff <= 0) {
       if (daysEl) daysEl.textContent = "00";
       if (hoursEl) hoursEl.textContent = "00";
       if (minsEl) minsEl.textContent = "00";
-      if (secsEl) secsEl.textContent = "00";
+      if (secsEl) {
+        secsEl.textContent = "00";
+        if (secsEl.parentElement) secsEl.parentElement.classList.remove("is-ticking");
+      }
       if (statusEl) {
         statusEl.hidden = false;
         statusEl.textContent = "The auspicious celebration has arrived!";
       }
+      document.body.classList.add("countdown-over");
+      FlowerCelebration.activate();
+      FireworksCelebration.activate();
       return;
     }
 
+    document.body.classList.remove("countdown-over");
     if (statusEl) statusEl.hidden = true;
 
     const totalSec = Math.floor(diff / 1000);
@@ -602,6 +613,7 @@
   const MusicPlayer = {
     isPlaying: false,
     mode: "none", // "audio" | "synth"
+    finalDayMode: false,
     audioEl: null,
     preAudioEl: null,
     preAudioAvailable: null,
@@ -625,18 +637,58 @@
       293.66, 329.63, 392.0, 523.25, 587.33, 523.25, 440.0, 392.0
     ],
 
+    getActiveMusicUrl() {
+      if (this.finalDayMode && config.media && config.media.finalDayMusicUrl) {
+        return config.media.finalDayMusicUrl;
+      }
+      return (config.media && config.media.musicUrl) || "";
+    },
+
+    getActiveMusicTitle() {
+      if (this.finalDayMode && config.media && config.media.finalDayMusicTitle) {
+        return config.media.finalDayMusicTitle;
+      }
+      return (config.media && config.media.musicTitle) || "Music Playing";
+    },
+
+    setFinalDayMode(enabled) {
+      const next = Boolean(enabled);
+      if (this.finalDayMode === next) return;
+      this.finalDayMode = next;
+
+      const nextUrl = this.getActiveMusicUrl();
+      if (this.audioEl && nextUrl) {
+        const curAttr = this.audioEl.getAttribute("src") || "";
+        if (curAttr !== nextUrl) {
+          const wasPlaying = this.isPlaying && this.mode === "audio" && !this.audioEl.paused;
+          this.audioAvailable = null;
+          this.audioChecked = false;
+          this.audioEl.src = nextUrl;
+          try {
+            this.audioEl.load();
+          } catch (_) {}
+          if (wasPlaying && this.mainFactor > 0.02) {
+            this.audioEl.volume = Math.max(0, Math.min(1, this.mainCurVol || 0.75 * this.mainFactor));
+            this.audioEl.play().catch(() => {});
+          }
+        }
+      }
+      this.updateUI();
+    },
+
     init() {
       this.audioEl = $("bgAudio");
-      if (this.audioEl && config.media.musicUrl) {
-        if (this.audioEl.getAttribute("src") !== config.media.musicUrl) {
-          this.audioEl.src = config.media.musicUrl;
+      const activeUrl = this.getActiveMusicUrl();
+      if (this.audioEl && activeUrl) {
+        if (this.audioEl.getAttribute("src") !== activeUrl) {
+          this.audioEl.src = activeUrl;
         }
         this.audioEl.volume = 0.75;
         this.audioEl.preload = "auto";
 
         const skipSilentIntro = () => {
           try {
-            if (this.audioEl.readyState >= 1 && this.audioEl.currentTime < 2.6) {
+            if (!this.finalDayMode && this.audioEl.readyState >= 1 && this.audioEl.currentTime < 2.6) {
               this.audioEl.currentTime = 2.6;
             }
           } catch (_) {}
@@ -690,7 +742,7 @@
       } else if (this.mainFactor <= 0.05) {
         text.textContent = "Music • Quiet";
       } else {
-        text.textContent = config.media.musicTitle || "Music Playing";
+        text.textContent = this.getActiveMusicTitle();
       }
     },
 
@@ -836,11 +888,11 @@
       }
 
       // Call play() synchronously inside the tap gesture for instant mobile playback
-      if (this.audioEl && config.media.musicUrl && this.audioAvailable !== false) {
+      if (this.audioEl && this.getActiveMusicUrl() && this.audioAvailable !== false) {
         try {
           this.mainCurVol = 0.75 * this.mainFactor;
           this.audioEl.volume = this.mainCurVol;
-          if (this.audioEl.readyState >= 1 && this.audioEl.currentTime < 2.6) {
+          if (!this.finalDayMode && this.audioEl.readyState >= 1 && this.audioEl.currentTime < 2.6) {
             this.audioEl.currentTime = 2.6;
           }
         } catch (_) {}
@@ -857,7 +909,7 @@
           playPromise
             .then(() => {
               try {
-                if (this.audioEl.currentTime < 2.6) {
+                if (!this.finalDayMode && this.audioEl.currentTime < 2.6) {
                   this.audioEl.currentTime = 2.6;
                 }
               } catch (_) {}
@@ -1007,6 +1059,8 @@
       if (typeof window.burstCelebrationPetals === "function") {
         window.burstCelebrationPetals();
       }
+      FlowerCelebration.onCurtainOpened();
+      FireworksCelebration.onCurtainOpened();
       if (typeof window.refreshPreWeddingReel === "function") {
         window.refreshPreWeddingReel();
       }
@@ -1022,38 +1076,41 @@
   function initScrollEffects() {
     const progressBar = $("scrollProgressBar");
     const venueEl = $("venue");
+    let scrollRaf = 0;
 
-    function updateMainMusicByVenue() {
-      if (!venueEl || document.body.classList.contains("curtain-locked")) return;
-      const vh = window.innerHeight || 800;
-      const vr = venueEl.getBoundingClientRect();
-      const triggerY = vh * 0.65;
-      const fadeSpan = Math.max(200, vh * 0.55);
-      let factor = 1;
-      if (vr.bottom < triggerY) {
-        factor = Math.max(0, Math.min(1, 1 - (triggerY - vr.bottom) / fadeSpan));
+    function updateScrollEffects() {
+      scrollRaf = 0;
+      if (document.body.classList.contains("curtain-locked")) {
+        if (window.scrollY !== 0) window.scrollTo(0, 0);
+        if (progressBar) progressBar.style.width = "0%";
+        return;
       }
-      MusicPlayer.setMainFactor(factor);
+
+      const vh = window.innerHeight || 800;
+      const scrollTop = Math.max(0, window.scrollY);
+      const docHeight = document.documentElement.scrollHeight - vh;
+      const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      if (progressBar) progressBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
+
+      if (venueEl) {
+        const vr = venueEl.getBoundingClientRect();
+        const triggerY = vh * 0.65;
+        const fadeSpan = Math.max(200, vh * 0.55);
+        let factor = 1;
+        if (vr.bottom < triggerY) {
+          factor = Math.max(0, Math.min(1, 1 - (triggerY - vr.bottom) / fadeSpan));
+        }
+        MusicPlayer.setMainFactor(factor);
+      }
     }
 
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (document.body.classList.contains("curtain-locked")) {
-          if (window.scrollY !== 0) window.scrollTo(0, 0);
-          if (progressBar) progressBar.style.width = "0%";
-          return;
-        }
+    function scheduleScrollEffects() {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScrollEffects);
+    }
 
-        const scrollTop = Math.max(0, window.scrollY);
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-        if (progressBar) progressBar.style.width = `${Math.min(100, Math.max(0, pct))}%`;
-        updateMainMusicByVenue();
-      },
-      { passive: true }
-    );
-    window.addEventListener("resize", updateMainMusicByVenue);
+    window.addEventListener("scroll", scheduleScrollEffects, { passive: true });
+    window.addEventListener("resize", scheduleScrollEffects);
+    updateScrollEffects();
 
     if ("IntersectionObserver" in window) {
       const observer = new IntersectionObserver(
@@ -1148,7 +1205,12 @@
       h = canvas.height = window.innerHeight;
     }
 
+    let shimmerPaused = false;
+    let shimmerRaf = 0;
+
     function tick() {
+      shimmerRaf = 0;
+      if (shimmerPaused || document.hidden) return;
       ctx.clearRect(0, 0, w, h);
 
       sparkles.forEach((p) => {
@@ -1190,13 +1252,853 @@
         drawPetal(b.x, b.y, b.size, b.rot, b.color, Math.max(0, b.life));
       }
 
-      requestAnimationFrame(tick);
+      shimmerRaf = requestAnimationFrame(tick);
     }
+
+    window.setShimmerPaused = (paused) => {
+      const next = Boolean(paused);
+      if (shimmerPaused === next) return;
+      shimmerPaused = next;
+      if (shimmerPaused && shimmerRaf) {
+        cancelAnimationFrame(shimmerRaf);
+        shimmerRaf = 0;
+      } else if (!shimmerPaused && !shimmerRaf && !document.hidden) {
+        shimmerRaf = requestAnimationFrame(tick);
+      }
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !shimmerPaused && !shimmerRaf) {
+        shimmerRaf = requestAnimationFrame(tick);
+      }
+    });
 
     resize();
     window.addEventListener("resize", resize);
-    tick();
+    shimmerRaf = requestAnimationFrame(tick);
   }
+
+  // --------------------------------------------------------------------------
+  // Countdown-End 3D Rose Petals & Flower Shower (Aanya & Rohan Style)
+  // --------------------------------------------------------------------------
+  const FlowerCelebration = (() => {
+    const PETAL_SRCS = [
+      "petal-1.png",
+      "petal-2.png",
+      "petal-3.png",
+      "petal-4.png",
+      "petal-5.png",
+      "petal-6.png",
+      "petal-7.png"
+    ];
+
+    let initialized = false;
+    let activated = false;
+    let paused = false;
+    let pendingRain = false;
+    let rafId = 0;
+    let rainInterval = 0;
+    let rainStopTimer = 0;
+    let layer = null;
+    let flyLayer = null;
+
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ambient = [];
+    const bursts = [];
+
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let sv = 0;
+    let lastY = window.scrollY;
+    let prevTime = 0;
+
+    function isLockedOrFullscreen() {
+      return (
+        document.hidden ||
+        paused ||
+        document.body.classList.contains("curtain-locked") ||
+        document.body.classList.contains("reel-fullscreen")
+      );
+    }
+
+    function createPetalImg(src, size) {
+      const el = new Image();
+      el.src = src;
+      el.alt = "";
+      el.width = Math.round(size);
+      el.decoding = "async";
+      el.draggable = false;
+      return el;
+    }
+
+    function buildAmbientLayers() {
+      if (!layer || !flyLayer || ambient.length > 0) return;
+      const mob = W < 600;
+      const R = Math.random;
+      const N = reduce ? 6 : (mob ? 12 : 28);
+      for (let i = 0; i < N; i += 1) {
+        const d = Math.pow(R(), 1.35);
+        const s = (mob ? 14 : 22) + d * (mob ? 22 : 46);
+        const el = createPetalImg(PETAL_SRCS[i % PETAL_SRCS.length], s);
+        el.style.opacity = (mob ? 0.52 + d * 0.28 : (d < 0.2 || d > 0.85 ? 0.64 : 0.88)).toFixed(2);
+        layer.appendChild(el);
+        ambient.push({
+          el,
+          d,
+          s,
+          x0: R(),
+          y0: R(),
+          fall: (mob ? 11 : 14) + d * (mob ? 24 : 34),
+          par: 0.08 + d * (mob ? 0.36 : 0.48),
+          ph: R() * 6.28,
+          amp: (mob ? 10 : 16) + d * (mob ? 20 : 38),
+          r0: R() * 360,
+          sp: (R() - 0.5) * (mob ? 26 : 34),
+          dir: R() < 0.5 ? -1 : 1,
+          fl: false
+        });
+      }
+
+      const NF = reduce ? 4 : (mob ? 8 : 18);
+      for (let i = 0; i < NF; i += 1) {
+        const d = 0.3 + R() * 0.7;
+        const z = R();
+        const nr = z < 0.25;
+        const fr = z > 0.65;
+        const s = nr
+          ? (mob ? 28 : 50) + R() * (mob ? 10 : 24)
+          : fr
+          ? (mob ? 14 : 18) + R() * 6
+          : (mob ? 18 : 26) + d * (mob ? 12 : 28);
+        const el = createPetalImg(PETAL_SRCS[i % PETAL_SRCS.length], s);
+        el.style.zIndex = nr ? "2" : fr ? "0" : "1";
+        el.style.opacity = mob ? (fr ? "0.62" : "0.84") : (fr ? "0.7" : "0.94");
+        flyLayer.appendChild(el);
+        ambient.push({
+          el,
+          d: nr ? 1 : fr ? 0.2 : d * 0.7,
+          s,
+          x0: i % 2 ? R() * (mob ? 0.06 : 0.13) : 1 - R() * (mob ? 0.06 : 0.13) - s / Math.max(320, W),
+          y0: R(),
+          fall: nr ? (mob ? 28 : 34) : fr ? 7 : 10 + d * 18,
+          par: nr ? (mob ? 0.45 : 0.62) : fr ? 0.05 : 0.1 + d * 0.34,
+          ph: R() * 6.28,
+          amp: (mob ? 4 : 6) + d * (mob ? 7 : 12),
+          r0: R() * 360,
+          sp: (R() - 0.5) * 14,
+          dir: R() < 0.5 ? -1 : 1,
+          fl: true
+        });
+      }
+    }
+
+    function shower(count, topOnly) {
+      if (!activated || !flyLayer || !layer || isLockedOrFullscreen()) return;
+      const mob = W < 600;
+      const maxBursts = mob ? 28 : 72;
+      if (bursts.length >= maxBursts) return;
+      const R = Math.random;
+      for (let i = 0; i < count; i += 1) {
+        if (bursts.length >= maxBursts) break;
+        const fl = i % 3 !== 0;
+        const s = (mob ? 16 : 24) + R() * (fl ? (mob ? 14 : 30) : (mob ? 18 : 40));
+        const src = PETAL_SRCS[(i + Math.floor(R() * PETAL_SRCS.length)) % PETAL_SRCS.length];
+        const el = createPetalImg(src, s);
+        (fl ? flyLayer : layer).appendChild(el);
+        bursts.push({
+          el,
+          s,
+          x: R() * Math.max(40, W - s),
+          y: -s - R() * (topOnly ? 30 : H * 0.55),
+          vx: (R() - 0.5) * (mob ? 42 : 60),
+          vy: (mob ? 52 : 60) + R() * (mob ? 95 : 120),
+          g: (mob ? 145 : 175) + R() * 75,
+          r: R() * 360,
+          vr: (R() - 0.5) * 150,
+          t: 0,
+          life: 2 + (H * 1.8) / 220 + R() * 2
+        });
+      }
+      startLoop();
+    }
+
+    function rain(durationMs) {
+      if (!activated || isLockedOrFullscreen()) return;
+      clearInterval(rainInterval);
+      clearTimeout(rainStopTimer);
+      const mob = W < 600;
+      const dur = durationMs || (mob ? 3800 : 4500);
+      shower(mob ? 2 : 3, true);
+      rainInterval = setInterval(() => {
+        if (!isLockedOrFullscreen()) {
+          shower(mob ? 1 : 2, true);
+        }
+      }, mob ? 130 : 80);
+      rainStopTimer = setTimeout(() => {
+        clearInterval(rainInterval);
+        rainInterval = 0;
+      }, dur);
+    }
+
+    function burst(x, y, n) {
+      if (!activated || !flyLayer || isLockedOrFullscreen()) return;
+      const mob = W < 600;
+      const R = Math.random;
+      const count = n || (mob ? 9 : 18);
+      const maxBursts = mob ? 34 : 84;
+
+      const ring = document.createElement("i");
+      ring.className = "flower-burst-ring";
+      ring.style.left = `${x - 15}px`;
+      ring.style.top = `${y - 15}px`;
+      flyLayer.appendChild(ring);
+      if (typeof ring.animate === "function") {
+        ring.animate(
+          [
+            { transform: "scale(0.35)", opacity: 0.9 },
+            { transform: "scale(2.4)", opacity: 0 }
+          ],
+          { duration: 520, easing: "ease-out" }
+        ).onfinish = () => ring.remove();
+      } else {
+        setTimeout(() => ring.remove(), 520);
+      }
+
+      for (let i = 0; i < count; i += 1) {
+        if (bursts.length >= maxBursts) break;
+        const s = (mob ? 14 : 16) + R() * (mob ? 16 : 22);
+        const el = createPetalImg(PETAL_SRCS[(i + Math.floor(R() * 7)) % 7], s);
+        flyLayer.appendChild(el);
+        const angle = -Math.PI / 2 + (R() - 0.5) * (mob ? 1.8 : 2.4);
+        const vel = (mob ? 210 : 260) + R() * (mob ? 340 : 460);
+        bursts.push({
+          el,
+          s,
+          x,
+          y,
+          vx: Math.cos(angle) * vel,
+          vy: Math.sin(angle) * vel,
+          g: 420,
+          r: R() * 360,
+          vr: (R() - 0.5) * 420,
+          t: 0,
+          life: 3 + R() * 2
+        });
+      }
+      startLoop();
+    }
+
+    function tick(now) {
+      rafId = 0;
+      if (!activated || isLockedOrFullscreen()) {
+        prevTime = 0;
+        return;
+      }
+      if (!prevTime) prevTime = now;
+      const dt = Math.min(0.05, (now - prevTime) / 1000);
+      prevTime = now;
+
+      const t = now / 1000;
+      const y = window.scrollY;
+      const v = (y - lastY) / Math.max(dt, 0.001);
+      lastY = y;
+      sv += (Math.max(-3000, Math.min(3000, v)) - sv) * 0.07;
+
+      for (let i = 0; i < ambient.length; i += 1) {
+        const p = ambient[i];
+        const span = H + p.s * 2;
+        const yy = (((p.y0 * span + (reduce ? 0 : t * p.fall) - y * p.par) % span) + span) % span - p.s;
+        const xx = p.x0 * W + Math.sin(t * 0.6 + p.ph) * p.amp + sv * 0.025 * (p.d + 0.3) * p.dir;
+        const rot = p.r0 + (reduce ? 0 : t * p.sp) + y * 0.1 * p.dir + sv * 0.012 * p.dir;
+        const rx = Math.sin(t * 0.9 + p.ph) * (p.fl ? 25 : 55);
+        p.el.style.transform = `translate3d(${xx.toFixed(1)}px,${yy.toFixed(1)}px,0) rotate(${rot.toFixed(1)}deg) rotateX(${rx.toFixed(1)}deg)`;
+      }
+
+      for (let i = bursts.length - 1; i >= 0; i -= 1) {
+        const b = bursts[i];
+        b.t += dt;
+        b.vy += b.g * dt;
+        b.vx += Math.sin(b.t * 1.6 + b.r) * 70 * dt;
+        b.vx *= 0.985;
+        b.vy *= 0.985;
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.r += b.vr * dt;
+        b.el.style.transform = `translate3d(${b.x.toFixed(1)}px,${b.y.toFixed(1)}px,0) rotate(${b.r.toFixed(1)}deg) rotateX(${(Math.sin(b.t * 4) * 60).toFixed(1)}deg)`;
+        if (b.y > H + 150 || b.x < -300 || b.x > W + 300 || b.t > b.life) {
+          b.el.remove();
+          bursts.splice(i, 1);
+        }
+      }
+
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startLoop() {
+      if (!activated || rafId || isLockedOrFullscreen()) return;
+      prevTime = 0;
+      lastY = window.scrollY;
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function stopLoop() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      clearInterval(rainInterval);
+      clearTimeout(rainStopTimer);
+      rainInterval = 0;
+      prevTime = 0;
+    }
+
+    function init() {
+      if (initialized) return;
+      initialized = true;
+      layer = $("petals");
+      flyLayer = $("flowers");
+
+      window.addEventListener(
+        "resize",
+        () => {
+          if (window.innerWidth !== W) {
+            W = window.innerWidth;
+            H = window.innerHeight;
+          } else {
+            H = Math.max(H, window.innerHeight);
+          }
+        },
+        { passive: true }
+      );
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stopLoop();
+        } else if (activated) {
+          startLoop();
+        }
+      });
+
+      document.addEventListener("pointerdown", (e) => {
+        if (!activated || isLockedOrFullscreen()) return;
+        const t = e.target.closest(".btn-gold, .btn-outline, .btn-text-gold, .family-house-pill, .music-toggle-btn");
+        if (!t) return;
+        const r = t.getBoundingClientRect();
+        const mob = W < 600;
+        burst(r.left + r.width / 2, r.top + r.height / 2, t.classList.contains("btn-text-gold") ? 6 : (mob ? 9 : 15));
+      });
+    }
+
+    function activate() {
+      if (!initialized) init();
+      const firstActivation = !activated;
+      activated = true;
+      buildAmbientLayers();
+      if (firstActivation) {
+        if (document.body.classList.contains("curtain-locked")) {
+          pendingRain = true;
+        } else {
+          startLoop();
+          if (!reduce) rain();
+        }
+      } else {
+        startLoop();
+      }
+    }
+
+    function onCurtainOpened() {
+      if (!activated) return;
+      startLoop();
+      if (pendingRain && !reduce) {
+        pendingRain = false;
+        setTimeout(rain, 220);
+      }
+    }
+
+    function setPaused(next) {
+      const want = Boolean(next);
+      if (paused === want) return;
+      paused = want;
+      if (paused) {
+        stopLoop();
+      } else if (activated) {
+        startLoop();
+      }
+    }
+
+    return { init, activate, onCurtainOpened, setPaused, rain, burst };
+  })();
+
+  // --------------------------------------------------------------------------
+  // Countdown-End Fireworks & Firecrackers (Countdown.html Style, Light/Dark Tuned)
+  // --------------------------------------------------------------------------
+  const FireworksCelebration = (() => {
+    const HUES = [38, 340, 24, 315, 200, 145, 355];
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let initialized = false;
+    let activated = false;
+    let paused = false;
+    let pendingShow = false;
+    let launching = false;
+    let launchToken = 0;
+    let raf = 0;
+    let last = 0;
+    let repeatTimer = 0;
+    let initialShowDone = false;
+
+    let cv = null;
+    let cx = null;
+    let sv = null;
+    let sx = null;
+
+    let W = 0;
+    let H = 0;
+    let K = 1;
+    let rockets = [];
+    let sparks = [];
+    let glows = [];
+    let puffs = [];
+    const timers = [];
+
+    function rnd(a, b) {
+      return a + Math.random() * (b - a);
+    }
+
+    function isLockedOrFullscreen() {
+      return (
+        document.hidden ||
+        paused ||
+        document.body.classList.contains("curtain-locked") ||
+        document.body.classList.contains("reel-fullscreen")
+      );
+    }
+
+    function size() {
+      if (!cv || !sv || !cx || !sx) return;
+      W = window.innerWidth;
+      H = window.innerHeight;
+      const mob = W < 600;
+      const r = Math.min(window.devicePixelRatio || 1, mob ? 1.25 : 2);
+      K = mob ? Math.min(W / 370, H / 720, 0.96) : Math.min(W, 480) / 390;
+      cv.width = sv.width = Math.max(1, Math.round(W * r));
+      cv.height = sv.height = Math.max(1, Math.round(H * r));
+      cx.setTransform(r, 0, 0, r, 0, 0);
+      sx.setTransform(r, 0, 0, r, 0, 0);
+    }
+
+    function addSpark(x, y, vx, vy, l, h, dr, g, w, o) {
+      const mob = W < 600;
+      const maxSparks = mob ? 420 : 1250;
+      if (sparks.length >= maxSparks) return;
+      const p = {
+        x,
+        y,
+        vx,
+        vy,
+        l,
+        m: l,
+        h,
+        dr,
+        g,
+        w,
+        tw: false,
+        cr: false,
+        gl: false,
+        sp: false,
+        em: false
+      };
+      if (o) {
+        for (const k in o) p[k] = o[k];
+      }
+      sparks.push(p);
+    }
+
+    function launch(tx, ty) {
+      const mob = W < 600;
+      const n = Math.round(rnd(mob ? 40 : 48, mob ? 52 : 62));
+      rockets.push({ x0: rnd(W * 0.2, W * 0.8), tx, ty, f: 0, n, x: 0, y: H });
+    }
+
+    function burst(x, y) {
+      const mob = W < 600;
+      const density = mob ? 0.54 : 1;
+      const vxScale = mob ? 0.78 : 1;
+      const h = HUES[Math.floor(Math.random() * HUES.length)];
+      const r = Math.random();
+      const em = h === 38 || h === 24 || h === 340 || h === 355;
+
+      if (r < 0.28) {
+        const cnt = Math.round(100 * density);
+        for (let i = 0; i < cnt; i += 1) {
+          const a = rnd(0, 6.283);
+          const v = 6.8 * K * rnd(0.8, 1);
+          addSpark(x, y, Math.cos(a) * v * vxScale, Math.sin(a) * v, rnd(70, 96), h, 0.955, 0.03, mob ? 1.8 : 2.0, {
+            tw: Math.random() < 0.2,
+            cr: Math.random() < (mob ? 0.05 : 0.08),
+            em
+          });
+        }
+      } else if (r < 0.5) {
+        const cnt = Math.round(110 * density);
+        for (let i = 0; i < cnt; i += 1) {
+          const a = rnd(0, 6.283);
+          const v = 7.2 * K * rnd(0.7, 1);
+          addSpark(x, y, Math.cos(a) * v * vxScale, Math.sin(a) * v, rnd(76, 100), h, 0.957, 0.03, mob ? 1.7 : 1.8, {
+            gl: true,
+            em
+          });
+        }
+      } else if (r < 0.66) {
+        const ringCnt = Math.round(72 * density);
+        const coreCnt = Math.round(26 * density);
+        for (let i = 0; i < ringCnt; i += 1) {
+          const a = (i / ringCnt) * 6.283;
+          const v = 6.2 * K;
+          addSpark(x, y, Math.cos(a) * v * vxScale, Math.sin(a) * v, 84, h, 0.955, 0.028, mob ? 1.9 : 2.2);
+        }
+        for (let i = 0; i < coreCnt; i += 1) {
+          const a = rnd(0, 6.283);
+          const v = 2.4 * K * rnd(0.3, 1);
+          addSpark(x, y, Math.cos(a) * v * vxScale, Math.sin(a) * v, 64, 38, 0.95, 0.03, 1.5);
+        }
+      } else if (r < 0.82) {
+        const cnt = Math.round(14 * density);
+        for (let i = 0; i < cnt; i += 1) {
+          const a = rnd(0, 6.283);
+          const v = 5.8 * K * rnd(0.8, 1);
+          addSpark(x, y, Math.cos(a) * v * vxScale, Math.sin(a) * v, 54, h, 0.96, 0.03, 2.2, {
+            sp: true,
+            gl: true
+          });
+        }
+      } else {
+        const cnt = Math.round(84 * density);
+        for (let i = 0; i < cnt; i += 1) {
+          const a = rnd(0, 6.283);
+          const v = 4.0 * K * rnd(0.6, 1);
+          addSpark(x, y, Math.cos(a) * v * vxScale, Math.sin(a) * v, rnd(120, 148), 38, 0.972, 0.045, 1.6, {
+            gl: true,
+            em: true
+          });
+        }
+      }
+
+      if (!reduce && glows.length < (mob ? 4 : 8)) glows.push({ x, y, h, a: mob ? 0.11 : 0.14 });
+      if (!mob) {
+        for (let i = 0; i < 3; i += 1) {
+          if (puffs.length >= 12) break;
+          puffs.push({
+            x: x + rnd(-30, 30) * K,
+            y: y + rnd(-30, 30) * K,
+            r: rnd(38, 66) * K,
+            l: 0,
+            m: rnd(200, 290),
+            vx: rnd(0.05, 0.25),
+            vy: rnd(-0.06, 0.04),
+            h
+          });
+        }
+      }
+    }
+
+    function loop(now) {
+      raf = 0;
+      if (!activated || isLockedOrFullscreen()) {
+        last = 0;
+        return;
+      }
+      const q = Math.min(3, Math.max(0.2, (now - (last || now)) / 16.667));
+      last = now;
+      const mob = W < 600;
+
+      if (!mob && sx) {
+        sx.clearRect(0, 0, W, H);
+        puffs = puffs.filter((p) => {
+          p.l += q;
+          p.x += p.vx * q;
+          p.y += p.vy * q;
+          const u = p.l / p.m;
+          if (u >= 1) return false;
+          const a = Math.min(u * 8, 1) * (1 - u) * 0.085;
+          const R = p.r * (1 + u * 1.55);
+          const s = 18 + 44 * Math.max(0, 1 - u * 4);
+          const gr = sx.createRadialGradient(p.x, p.y, 0, p.x, p.y, R);
+          gr.addColorStop(0, `hsla(${p.h},${s}%,48%,${a})`);
+          gr.addColorStop(1, `hsla(${p.h},${s}%,48%,0)`);
+          sx.fillStyle = gr;
+          sx.fillRect(p.x - R, p.y - R, R * 2, R * 2);
+          return true;
+        });
+      } else {
+        puffs.length = 0;
+      }
+
+      cx.globalCompositeOperation = "destination-out";
+      cx.fillStyle = `rgba(0,0,0,${Math.min(0.52, 0.25 * q)})`;
+      cx.fillRect(0, 0, W, H);
+      cx.globalCompositeOperation = "source-over";
+      cx.lineCap = "round";
+
+      glows = glows.filter((g) => {
+        const R = (mob ? 150 : 210) * K;
+        const gr = cx.createRadialGradient(g.x, g.y, 0, g.x, g.y, R);
+        gr.addColorStop(0, `hsla(${g.h},95%,52%,${g.a})`);
+        gr.addColorStop(1, `hsla(${g.h},95%,52%,0)`);
+        cx.fillStyle = gr;
+        cx.fillRect(g.x - R, g.y - R, R * 2, R * 2);
+        g.a *= Math.pow(0.89, q);
+        return g.a > 0.005;
+      });
+
+      rockets = rockets.filter((r) => {
+        r.f += q;
+        const t = Math.min(1, r.f / r.n);
+        const e = 1 - Math.pow(1 - t, 2.2);
+        r.x = r.x0 + (r.tx - r.x0) * t + Math.sin(r.f * 0.6) * 0.8;
+        r.y = H + (r.ty - H) * e;
+        addSpark(r.x, r.y, rnd(-0.4, 0.4), rnd(0.3, 1), rnd(14, 22), 38, 0.92, 0.02, 1.4);
+        cx.fillStyle = "rgba(217,119,6,0.95)";
+        cx.beginPath();
+        cx.arc(r.x, r.y, mob ? 2.6 : 3.0, 0, 6.283);
+        cx.fill();
+        cx.fillStyle = "#fff8dc";
+        cx.beginPath();
+        cx.arc(r.x, r.y, mob ? 1.4 : 1.6, 0, 6.283);
+        cx.fill();
+        if (t >= 1) {
+          burst(r.x, r.y);
+          return false;
+        }
+        return true;
+      });
+
+      let j = 0;
+      const glitterCap = mob ? 320 : 1000;
+      for (let i = 0; i < sparks.length; i += 1) {
+        const p = sparks[i];
+        const ox = p.x;
+        const oy = p.y;
+        const dq = Math.pow(p.dr, q);
+        p.vx *= dq;
+        p.vy = p.vy * dq + p.g * q;
+        p.x += p.vx * q;
+        p.y += p.vy * q;
+        p.l -= q;
+
+        if (p.sp && p.l < p.m * 0.6) {
+          const b = Math.atan2(p.vy, p.vx) + 0.785;
+          for (let k = 0; k < 4; k += 1) {
+            const a = b + k * 1.571;
+            addSpark(p.x, p.y, Math.cos(a) * 3 * K * (mob ? 0.8 : 1), Math.sin(a) * 3 * K, 32, p.h, 0.94, 0.03, 1.6);
+          }
+          continue;
+        }
+
+        if (p.l <= 0) {
+          if (p.cr && !reduce) {
+            const crCnt = mob ? 2 : 4;
+            for (let c = 0; c < crCnt; c += 1) {
+              const a2 = rnd(0, 6.283);
+              const v = rnd(0.5, 2.0) * K;
+              addSpark(p.x, p.y, Math.cos(a2) * v, Math.sin(a2) * v, 11, 355, 0.9, 0.02, 1.3);
+            }
+          }
+          continue;
+        }
+
+        if (p.gl && p.l > 20 && Math.random() < (mob ? 0.22 : 0.34) && sparks.length < glitterCap) {
+          addSpark(p.x, p.y, rnd(-0.3, 0.3), rnd(0, 0.5), rnd(14, 24), p.h, 0.9, 0.02, 1.0);
+        }
+
+        const u = p.l / p.m;
+        const al = Math.min(1, u * 2.2) * (p.tw && Math.floor(p.l) % 5 < 2 ? 0.28 : 1);
+        const hh = p.em ? p.h + (15 - p.h) * (1 - Math.min(1, u * 3)) : p.h;
+        const lit = 40 + 28 * u * u;
+        cx.strokeStyle = `hsla(${hh},96%,${lit}%,${al})`;
+        cx.lineWidth = p.w;
+        cx.beginPath();
+        cx.moveTo(ox, oy);
+        cx.lineTo(p.x, p.y);
+        cx.stroke();
+
+        if (u > 0.55 && p.w >= 1.5) {
+          cx.strokeStyle = `hsla(${hh},100%,76%,${al * 0.7})`;
+          cx.lineWidth = Math.max(0.8, p.w * 0.48);
+          cx.stroke();
+        }
+        sparks[j++] = p;
+      }
+      sparks.length = j;
+
+      if (rockets.length || sparks.length || glows.length || puffs.length || launching) {
+        raf = requestAnimationFrame(loop);
+      } else {
+        cx.clearRect(0, 0, W, H);
+        if (sx) sx.clearRect(0, 0, W, H);
+        scheduleRepeat(5000);
+      }
+    }
+
+    function clearTimers() {
+      clearTimeout(repeatTimer);
+      repeatTimer = 0;
+      while (timers.length) clearTimeout(timers.pop());
+    }
+
+    function scheduleRepeat(delayMs) {
+      if (!activated || launching || repeatTimer || isLockedOrFullscreen()) return;
+      repeatTimer = setTimeout(() => {
+        repeatTimer = 0;
+        if (!activated || isLockedOrFullscreen()) return;
+        FlowerCelebration.rain(3400);
+        launchShow(true);
+      }, delayMs);
+    }
+
+    function stopAll() {
+      launchToken += 1;
+      launching = false;
+      clearTimers();
+      if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+      last = 0;
+      rockets = [];
+      sparks = [];
+      glows = [];
+      puffs = [];
+      if (cx) cx.clearRect(0, 0, W, H);
+      if (sx) sx.clearRect(0, 0, W, H);
+    }
+
+    function launchShow(isRepeatWave) {
+      if (!activated || isLockedOrFullscreen()) return;
+      size();
+      clearTimers();
+      launchToken += 1;
+      const myToken = launchToken;
+      launching = true;
+
+      const mob = W < 600;
+      const isShortRepeat = Boolean(isRepeatWave || initialShowDone);
+      const showMs = reduce ? 2400 : (isShortRepeat ? 2600 : 15000);
+      initialShowDone = true;
+      const startAt = performance.now();
+      let wave = 0;
+
+      function skyX() {
+        return mob ? rnd(W * 0.16, W * 0.84) : rnd(W * 0.12, W * 0.88);
+      }
+      function skyY(high) {
+        return high ? rnd(H * 0.14, H * 0.34) : rnd(H * 0.32, H * 0.52);
+      }
+
+      // Opening dual salute
+      launch(skyX(), skyY(false));
+      if (!reduce) {
+        launch(skyX(), skyY(true));
+      }
+
+      if (!isShortRepeat && !reduce) {
+        // Sync fresh flower showers every 5s during the 15s opening display
+        timers.push(setTimeout(() => FlowerCelebration.rain(3600), 5000));
+        timers.push(setTimeout(() => FlowerCelebration.rain(3600), 10000));
+      }
+
+      function next() {
+        if (myToken !== launchToken || isLockedOrFullscreen()) {
+          launching = false;
+          return;
+        }
+        const elapsed = performance.now() - startAt;
+        if (elapsed >= showMs) {
+          launching = false;
+          return;
+        }
+
+        const progress = elapsed / showMs;
+        const finale = !reduce && (isShortRepeat || progress >= 0.68);
+
+        launch(skyX(), skyY(wave % 2 === 1));
+        if (!reduce && (finale || wave % 3 === 1)) {
+          launch(skyX(), skyY(wave % 2 === 0));
+        }
+        if (finale && !mob && progress > 0.84) {
+          launch(skyX(), skyY(true));
+        }
+
+        wave += 1;
+        const delay = reduce
+          ? 1100
+          : finale
+          ? (mob ? 380 : 270)
+          : (mob ? 520 : 450);
+        timers.push(setTimeout(next, delay));
+      }
+
+      timers.push(setTimeout(next, reduce ? 900 : 460));
+      if (!raf) {
+        last = 0;
+        raf = requestAnimationFrame(loop);
+      }
+    }
+
+    function init() {
+      if (initialized) return;
+      initialized = true;
+      cv = $("fx");
+      sv = $("smoke");
+      if (!cv || !sv) return;
+      cx = cv.getContext("2d");
+      sx = sv.getContext("2d");
+
+      size();
+      window.addEventListener("resize", size, { passive: true });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          stopAll();
+        } else if (activated && !pendingShow && !isLockedOrFullscreen()) {
+          scheduleRepeat(5000);
+        }
+      });
+    }
+
+    function activate() {
+      if (!initialized) init();
+      const firstActivation = !activated;
+      activated = true;
+      if (firstActivation) {
+        if (document.body.classList.contains("curtain-locked")) {
+          pendingShow = true;
+        } else {
+          launchShow(false);
+        }
+      }
+    }
+
+    function onCurtainOpened() {
+      if (!activated) return;
+      if (pendingShow) {
+        pendingShow = false;
+        setTimeout(() => launchShow(false), 360);
+      }
+    }
+
+    function setPaused(next) {
+      const want = Boolean(next);
+      if (paused === want) return;
+      paused = want;
+      if (paused) {
+        stopAll();
+      } else if (activated && !pendingShow && !isLockedOrFullscreen()) {
+        scheduleRepeat(5000);
+      }
+    }
+
+    return { init, activate, onCurtainOpened, setPaused, launchShow };
+  })();
 
   // --------------------------------------------------------------------------
   // Copy Address & Share Link
@@ -1359,11 +2261,13 @@
   }
 
   // --------------------------------------------------------------------------
-  // Pre-Wedding Shoot Pinned Scroll-Driven Card Pile & Full-Screen Effect
+  // Pre-Wedding Shoot Pinned Scroll-Driven Card Pile (Zero-Reflow GPU Mode)
   // --------------------------------------------------------------------------
   function initPreWeddingReel() {
     const stack = $("prewedding-gallery");
     const pin = $("preweddingPin");
+    const bg = $("preweddingBg");
+    const frame = $("preweddingFrame");
     const reel = $("preweddingReel");
     const hint = $("preweddingHint");
     const ttl = $("preweddingTtl");
@@ -1371,61 +2275,149 @@
     if (!stack || !pin || !reel || photos.length < 2) return;
 
     const n = photos.length;
-    stack.style.height = `${Math.round((n + 1.2) * 105)}vh`;
+    stack.style.height = `${Math.round((n + 1.1) * 78)}vh`;
 
     const cards = [];
+    const imgs = [];
     let pos = 0;
+    let curU = 0;
+    let tarU = 0;
+    let lastTickT = 0;
+    let lastDir = 1;
+    let touchActive = false;
     let idleT = null;
+    let snapT = null;
+    let snapRaf = 0;
+    let isSnapping = false;
     let full = false;
+    let lastFull = false;
+    let lastBgSquare = false;
+    let hintVisible = false;
+    let raf = 0;
+
+    let vw = window.innerWidth || 390;
+    let vh = pin.clientHeight || window.innerHeight || 800;
+    let total = 1;
+    let h0 = Math.min(vh * 0.58, 496);
+    let w0 = Math.min(vw * 0.88, 352, Math.round(h0 * 0.67));
+    let wEnd = Math.min(vw * 0.88, 352);
+    let hEnd = Math.min(vh * 0.58, 496, Math.round(wEnd * (881 / 1024)));
+    let mt0 = Math.min(vh * 0.06, 44);
 
     photos.forEach((p, i) => {
       const c = document.createElement("div");
       c.className = "prewedding-card";
       c.style.zIndex = String(i + 1);
+      c.style.display = i === 0 ? "flex" : "none";
+
       const img = new Image();
-      img.src = p.src;
       img.alt = p.alt || `Pre-Wedding Photo ${i + 1}`;
+      img.decoding = "async";
+      if (i === 0) {
+        img.loading = "eager";
+        img.src = p.src;
+      } else {
+        img.dataset.src = p.src;
+      }
       c.appendChild(img);
       reel.appendChild(c);
       cards.push(c);
+      imgs.push(img);
     });
 
-    function put(c, y, s, b) {
-      c.style.transform = `translateY(${y}%) scale(${s})`;
-      c.style.filter = `brightness(${b})`;
+    function ensureLoaded(idx) {
+      for (let k = Math.max(0, idx); k <= Math.min(n - 1, idx + 2); k += 1) {
+        const im = imgs[k];
+        if (im && im.dataset.src) {
+          im.src = im.dataset.src;
+          delete im.dataset.src;
+        }
+      }
     }
 
-    function render() {
-      const base = Math.floor(pos);
+    function measure() {
+      vw = Math.max(1, window.innerWidth || 390);
+      vh = Math.max(1, pin.clientHeight || window.innerHeight || 800);
+      total = Math.max(1, stack.offsetHeight - vh);
+      h0 = Math.min(vh * 0.58, 496);
+      w0 = Math.min(vw * 0.88, 352, Math.round(h0 * 0.67));
+      const lastImg = imgs[n - 1];
+      const lastRatio = (lastImg && lastImg.naturalWidth && lastImg.naturalHeight)
+        ? lastImg.naturalWidth / lastImg.naturalHeight
+        : 1024 / 881;
+      wEnd = Math.min(vw * 0.88, 352, Math.round(h0 * lastRatio));
+      hEnd = Math.min(h0, Math.round(wEnd / lastRatio));
+      mt0 = Math.min(vh * 0.06, 44);
+    }
+
+    function renderCards(yOffsetPx) {
+      const base = Math.min(n - 2, Math.max(0, Math.floor(pos)));
       const f = pos - base;
-      cards.forEach((c, i) => {
-        if (i < base) put(c, 0, 0.92, 0.55);
-        else if (i === base) put(c, 0, 1 - 0.08 * f, 1 - 0.45 * f);
-        else if (i === base + 1) put(c, (1 - f) * 100, 1, 1);
-        else put(c, 100, 1, 1);
-      });
+      ensureLoaded(base);
+
+      for (let i = 0; i < n; i += 1) {
+        const c = cards[i];
+        if (i === base) {
+          c.style.display = "flex";
+          c.style.willChange = "transform, opacity";
+          const s = 1 - 0.07 * f;
+          c.style.transform = `translate3d(0, ${yOffsetPx.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+          c.style.opacity = f > 0.005 ? String(Math.max(0, 1 - f * 1.15).toFixed(3)) : "1";
+        } else if (i === base + 1 && f > 0.002) {
+          c.style.display = "flex";
+          c.style.willChange = "transform, opacity";
+          const slideY = (1 - f) * vh + yOffsetPx;
+          c.style.transform = `translate3d(0, ${slideY.toFixed(1)}px, 0)`;
+          c.style.opacity = f < 0.85 ? String(Math.min(1, f * 1.35).toFixed(3)) : "1";
+        } else {
+          if (c.style.display !== "none") {
+            c.style.display = "none";
+            c.style.willChange = "auto";
+          }
+        }
+      }
     }
 
     function apply(u) {
-      const vw = window.innerWidth;
-      const vh = pin.clientHeight || window.innerHeight;
+      curU = u;
       const t = Math.max(0, Math.min(n - 1, u - 1));
 
       let e = u < 1 ? u : (u > n ? 1 - (u - n) : 1);
       e = Math.max(0, Math.min(1, e));
       e = e * e * (3 - 2 * e);
 
-      const w0 = Math.min(vw - 24, 372);
-      const h0 = Math.min(vh * 0.62, w0 * 1.42);
+      const yOff = (1 - e) * mt0;
 
-      reel.style.width = `${w0 + (vw - w0) * e}px`;
-      reel.style.height = `${h0 + (vh - h0) * e}px`;
-      reel.style.marginTop = `${(1 - e) * Math.min(vh * 0.06, 44)}px`;
-      reel.style.setProperty("--r", `${22 * (1 - e)}px`);
-      reel.style.boxShadow = e > 0.98 ? "none" : "";
-      reel.style.borderColor = e > 0.98 ? "transparent" : "";
-      if (ttl) ttl.style.opacity = String(Math.max(0, 1 - e * 1.6));
-      full = e > 0.98;
+      if (bg) {
+        bg.style.opacity = String(e.toFixed(3));
+        if (e > 0.005) {
+          const bw = u > n ? wEnd : w0;
+          const bh = u > n ? hEnd : h0;
+          const sx = Math.max(0.01, (bw + (vw - bw) * e) / vw);
+          const sy = Math.max(0.01, (bh + (vh - bh) * e) / vh);
+          bg.style.transform = `translate3d(0, ${yOff.toFixed(1)}px, 0) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})`;
+          const isSquare = e > 0.92;
+          if (isSquare !== lastBgSquare) {
+            lastBgSquare = isSquare;
+            bg.style.borderRadius = isSquare ? "0px" : "24px";
+          }
+        }
+      }
+
+      if (ttl) {
+        ttl.style.opacity = String(Math.max(0, 1 - e * 1.6).toFixed(3));
+      }
+
+      full = e > 0.94;
+      if (full !== lastFull) {
+        lastFull = full;
+        document.body.classList.toggle("reel-fullscreen", full);
+        if (typeof window.setShimmerPaused === "function") {
+          window.setShimmerPaused(full);
+        }
+        FlowerCelebration.setPaused(full);
+        FireworksCelebration.setPaused(full);
+      }
 
       let preFactor = 0;
       if (u > 0.04 && u < n + 0.96) {
@@ -1435,113 +2427,161 @@
 
       const i = Math.min(Math.floor(t), n - 2);
       const f = t - i;
-      let g = Math.max(0, Math.min(1, (f - 0.3) / 0.4));
+      let g = Math.max(0, Math.min(1, (f - 0.06) / 0.88));
       g = g * g * (3 - 2 * g);
       pos = i + g;
-      render();
+      renderCards(yOff);
     }
 
-    const MAXSPEED = 1.1;
-    const LEAD = 0.3;
-    let uCur = 0;
-    let uTar = 0;
-    let raf = 0;
-    let lastT = 0;
-    let skip = true;
-    let total = 1;
+    function cancelSnap() {
+      clearTimeout(snapT);
+      if (snapRaf) {
+        cancelAnimationFrame(snapRaf);
+        snapRaf = 0;
+      }
+      isSnapping = false;
+    }
+
+    function animateScrollTo(targetY) {
+      cancelSnap();
+      const startY = window.scrollY;
+      const dist = targetY - startY;
+      if (Math.abs(dist) < 2) return;
+      isSnapping = true;
+      const startTime = performance.now();
+      const duration = Math.min(280, Math.max(140, Math.abs(dist) * 0.45));
+
+      function step(now) {
+        const p = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        window.scrollTo({ top: startY + dist * eased, behavior: "instant" });
+        if (p < 1) {
+          snapRaf = requestAnimationFrame(step);
+        } else {
+          snapRaf = 0;
+          isSnapping = false;
+        }
+      }
+      snapRaf = requestAnimationFrame(step);
+    }
+
+    function snapIfHalfway() {
+      if (touchActive || document.body.classList.contains("curtain-locked")) return;
+      if (curU <= 0.04 || curU >= n + 0.96) return;
+
+      let targetU = null;
+      const base = Math.floor(pos);
+      const frac = pos - base;
+
+      if (frac > 0.01 && frac < 0.99) {
+        const threshold = lastDir >= 0 ? 0.08 : 0.92;
+        const targetIdx = frac >= threshold ? base + 1 : base;
+        targetU = 1 + targetIdx;
+      } else if (curU > 0.06 && curU < 0.94) {
+        targetU = curU >= (lastDir >= 0 ? 0.25 : 0.75) ? 1 : 0;
+      } else if (curU > n + 0.06 && curU < n + 0.94) {
+        targetU = curU >= n + (lastDir >= 0 ? 0.35 : 0.65) ? n + 1 : n;
+      }
+
+      if (targetU !== null) {
+        const top = stack.getBoundingClientRect().top;
+        const baseY = window.scrollY + top;
+        const targetY = baseY + (targetU / (n + 1)) * total;
+        animateScrollTo(targetY);
+      }
+    }
 
     function showHint() {
       const r = stack.getBoundingClientRect();
-      const vh = pin.clientHeight || window.innerHeight;
       if (hint && r.top <= 0 && r.bottom >= vh && pos < n - 1 - 0.01 && full) {
+        hintVisible = true;
         hint.classList.remove("hide");
       }
     }
 
+    function syncTargetFromScroll() {
+      const top = stack.getBoundingClientRect().top;
+      if (top < vh * 1.4) ensureLoaded(0);
+      const raw = (-top / total) * (n + 1);
+      const nextU = Math.max(0, Math.min(n + 1, raw));
+      if (Math.abs(nextU - tarU) > 0.0005) {
+        lastDir = nextU > tarU ? 1 : -1;
+      }
+      tarU = nextU;
+    }
+
     function tick(ts) {
       raf = 0;
-      const dt = Math.min(0.05, (ts - (lastT || ts)) / 1000);
-      lastT = ts;
-      const d = uTar - uCur;
-      let step = d * Math.min(1, dt * 7);
-      const cap = MAXSPEED * dt;
-      step = Math.max(-cap, Math.min(cap, step));
-      uCur += step;
-      apply(uCur);
-      if (Math.abs(uTar - uCur) > 0.0005) {
+      if (document.body.classList.contains("curtain-locked")) return;
+      syncTargetFromScroll();
+      const dt = Math.min(0.05, Math.max(0.001, (ts - (lastTickT || ts)) / 1000));
+      lastTickT = ts;
+      const diff = tarU - curU;
+      if (Math.abs(diff) > 0.0004) {
+        const alpha = 1 - Math.exp(-18 * dt);
+        apply(curU + diff * alpha);
         raf = requestAnimationFrame(tick);
       } else {
-        lastT = 0;
-        uCur = uTar;
-        apply(uCur);
+        lastTickT = 0;
+        apply(tarU);
       }
+    }
+
+    function update() {
+      raf = 0;
+      lastTickT = 0;
+      if (document.body.classList.contains("curtain-locked")) return;
+      syncTargetFromScroll();
+      apply(tarU);
     }
 
     function onScroll() {
       if (document.body.classList.contains("curtain-locked")) return;
+      if (!raf) raf = requestAnimationFrame(tick);
 
-      const vh = pin.clientHeight || window.innerHeight;
-      total = Math.max(1, stack.offsetHeight - vh);
-      const top = stack.getBoundingClientRect().top;
-      let raw = (-top / total) * (n + 1);
-
-      if (!skip) {
-        const base = window.scrollY + top;
-        if (raw > uCur + LEAD && uCur < n + 1 - 0.001) {
-          raw = uCur + LEAD;
-          window.scrollTo({ top: base + (raw / (n + 1)) * total, behavior: "instant" });
-        } else if (raw < uCur - LEAD && uCur > 0.001) {
-          raw = uCur - LEAD;
-          window.scrollTo({ top: base + (raw / (n + 1)) * total, behavior: "instant" });
-        }
+      if (!isSnapping) {
+        cancelSnap();
+        snapT = setTimeout(snapIfHalfway, 220);
       }
 
-      uTar = Math.max(0, Math.min(n + 1, raw));
-      if (skip) {
-        uCur = uTar;
-        apply(uCur);
-      } else if (Math.abs(uTar - uCur) > 0.0005 && !raf) {
-        raf = requestAnimationFrame(tick);
+      if (hintVisible && hint) {
+        hintVisible = false;
+        hint.classList.add("hide");
       }
-
-      if (hint) hint.classList.add("hide");
       clearTimeout(idleT);
       idleT = setTimeout(showHint, 3000);
     }
 
-    // Menu links jump straight to a section without the speed limit
-    document.querySelectorAll('a[href^="#"]').forEach((a) => {
-      a.addEventListener("click", () => {
-        skip = true;
-        setTimeout(() => {
-          skip = false;
-        }, 1600);
-      });
-    });
-
-    setTimeout(() => {
-      skip = false;
-    }, 600);
+    window.addEventListener("touchstart", () => { touchActive = true; cancelSnap(); }, { passive: true });
+    window.addEventListener("touchend", () => {
+      touchActive = false;
+      clearTimeout(snapT);
+      snapT = setTimeout(snapIfHalfway, 220);
+    }, { passive: true });
+    window.addEventListener("wheel", cancelSnap, { passive: true });
 
     window.refreshPreWeddingReel = () => {
-      skip = true;
-      onScroll();
-      setTimeout(() => {
-        skip = false;
-      }, 200);
+      measure();
+      update();
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    render();
+    window.addEventListener("resize", () => {
+      measure();
+      if (!raf) raf = requestAnimationFrame(update);
+    });
+
+    measure();
     apply(0);
-    onScroll();
+    update();
   }
 
   // --------------------------------------------------------------------------
   // Bootstrap
   // --------------------------------------------------------------------------
   renderInvitation();
+  FlowerCelebration.init();
+  FireworksCelebration.init();
   updateCountdown();
   setInterval(updateCountdown, 1000);
   MusicPlayer.init();
