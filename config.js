@@ -92,7 +92,7 @@ window.WEDDING_CONFIG = {
       venueLine:
         "खोली नं. ६०१, सिद्धिविनायक अपार्टमेंट, शिवसेना - पोलीस चौकी जवळ, दिवा-दातिवली रोड, दिवा (पूर्व), ठाणे.",
       mapUrl:
-        "https://maps.google.com/?q=Siddhivinayak+Apartment+Diva+Dativali+Road+Diva+East+Thane",
+        "https://maps.app.goo.gl/pJfbJzX2dFVGexvQA",
       description:
         "मंगल गाणी, सनई-चौघड्यांच्या निनादात आणि आप्तेष्टांच्या आशीर्वादात संपन्न होणारा हळदी समारंभ."
     },
@@ -208,7 +208,7 @@ window.WEDDING_CONFIG = {
         label: "हळदी समारंभ (दिवा पूर्व)",
         address: "खोली नं. ६०१, सिद्धिविनायक अपार्टमेंट, शिवसेना - पोलीस चौकी जवळ, दिवा-दातिवली रोड, दिवा (पूर्व), ठाणे",
         mapUrl:
-          "https://maps.google.com/?q=Siddhivinayak+Apartment+Diva+Dativali+Road+Diva+East+Thane"
+          "https://maps.app.goo.gl/pJfbJzX2dFVGexvQA"
       },
       {
         label: "सत्यनारायणाची पूजा (रायगड)",
