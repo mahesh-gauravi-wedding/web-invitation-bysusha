@@ -2980,20 +2980,57 @@ body {
   justify-content: center;
   padding: 0;
   pointer-events: none;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .prewedding-card img {
   width: auto;
   height: auto;
-  max-width: min(88vw, 352px);
-  max-height: min(58vh, 496px);
-  max-height: min(58dvh, 496px);
+  max-width: min(84vw, 336px);
+  max-height: min(56vh, 476px);
+  max-height: min(56dvh, 476px);
   object-fit: contain;
   object-position: center center;
-  border-radius: 20px;
-  box-shadow: 0 18px 42px rgba(34, 7, 13, 0.24);
+  border-radius: 18px;
+  border: 4px solid rgba(255, 250, 242, 0.95);
+  box-shadow: 0 18px 42px rgba(24, 5, 10, 0.32), 0 3px 10px rgba(0, 0, 0, 0.14);
   display: block;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  outline: none;
+}
+
+.prewedding-counter {
+  position: absolute;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--burgundy);
+  background: rgba(255, 250, 242, 0.92);
+  border: 1px solid rgba(198, 161, 91, 0.45);
+  box-shadow: 0 6px 18px rgba(34, 7, 13, 0.14);
+  z-index: 98;
   pointer-events: none;
+  transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+body.reel-fullscreen .prewedding-counter {
+  color: #f6e7c8;
+  background: rgba(26, 7, 12, 0.72);
+  border-color: rgba(232, 201, 126, 0.42);
 }
 
 body.reel-fullscreen .paper-grain {
@@ -3051,6 +3088,8 @@ body.reel-fullscreen .paper-grain {
   z-index: 8;
 }
 
+body.final-day:not(.curtain-locked):not(.reel-fullscreen) .petal-layer,
+body.final-day:not(.curtain-locked):not(.reel-fullscreen) .flower-layer,
 body.countdown-over:not(.curtain-locked):not(.reel-fullscreen) .petal-layer,
 body.countdown-over:not(.curtain-locked):not(.reel-fullscreen) .flower-layer {
   display: block;
@@ -3098,6 +3137,8 @@ body.countdown-over:not(.curtain-locked):not(.reel-fullscreen) .flower-layer {
   z-index: 60;
 }
 
+body.final-day:not(.curtain-locked):not(.reel-fullscreen) .firework-smoke-canvas,
+body.final-day:not(.curtain-locked):not(.reel-fullscreen) .firework-fx-canvas,
 body.countdown-over:not(.curtain-locked):not(.reel-fullscreen) .firework-smoke-canvas,
 body.countdown-over:not(.curtain-locked):not(.reel-fullscreen) .firework-fx-canvas {
   display: block;
@@ -3119,4 +3160,66 @@ body.countdown-over .ceremony-cal-actions:not(.has-map) {
 
 body.countdown-over .countdown-status-msg {
   margin-bottom: 0;
+}
+
+/* ==========================================================================
+   SCROLL & TAP INTERACTIVE RESTING ROSE PETALS
+   ========================================================================== */
+.interactive-petals-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 95;
+  perspective: 900px;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+
+body.curtain-locked .interactive-petals-layer,
+body.reel-fullscreen .interactive-petals-layer,
+body.final-day .interactive-petals-layer,
+body.countdown-over .interactive-petals-layer {
+  opacity: 0;
+  visibility: hidden;
+}
+
+body.curtain-locked .interactive-petal,
+body.reel-fullscreen .interactive-petal,
+body.final-day .interactive-petal,
+body.countdown-over .interactive-petal {
+  pointer-events: none;
+}
+
+.interactive-petal {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: auto;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+  will-change: transform, filter;
+  backface-visibility: hidden;
+  filter: drop-shadow(0 8px 14px rgba(42, 6, 14, 0.34)) drop-shadow(0 2px 5px rgba(25, 4, 8, 0.22));
+  transition: filter 0.28s ease;
+}
+
+.interactive-petal.is-lifted {
+  filter: drop-shadow(0 22px 30px rgba(32, 4, 10, 0.38)) drop-shadow(0 6px 12px rgba(25, 4, 8, 0.22));
+}
+
+.interactive-petal-glint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6d6 0%, #e6be6a 55%, rgba(230, 190, 106, 0) 100%);
+  pointer-events: none;
+  will-change: transform, opacity;
 }

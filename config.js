@@ -268,7 +268,9 @@ window.WEDDING_CONFIG = {
       { src: "prewedding-2.jpg", alt: "Pre-Wedding Photo 2" },
       { src: "prewedding-3.jpg", alt: "Pre-Wedding Photo 3" },
       { src: "prewedding-4.jpg", alt: "Pre-Wedding Photo 4" },
-      { src: "prewedding-5.jpg", alt: "Pre-Wedding Photo 5" }
+      { src: "prewedding-5.jpg", alt: "Pre-Wedding Photo 5" },
+      { src: "prewedding-6.jpg", alt: "Pre-Wedding Photo 6" },
+      { src: "prewedding-7.jpg", alt: "Pre-Wedding Photo 7" }
     ]
   }
 };

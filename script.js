@@ -568,7 +568,12 @@
     const forceEnded = Boolean(config.mainEvent && config.mainEvent.forceCountdownEnded);
     const diff = forceEnded ? 0 : targetMs - Date.now();
     const isFinalDay = forceEnded || diff <= 86400000;
+    document.body.classList.toggle("final-day", isFinalDay);
     MusicPlayer.setFinalDayMode(isFinalDay);
+    if (isFinalDay) {
+      FlowerCelebration.activate();
+      FireworksCelebration.activate();
+    }
     if (diff <= 0) {
       if (daysEl) daysEl.textContent = "00";
       if (hoursEl) hoursEl.textContent = "00";
@@ -582,8 +587,6 @@
         statusEl.textContent = "The auspicious celebration has arrived!";
       }
       document.body.classList.add("countdown-over");
-      FlowerCelebration.activate();
-      FireworksCelebration.activate();
       return;
     }
 
@@ -2270,6 +2273,7 @@
     const frame = $("preweddingFrame");
     const reel = $("preweddingReel");
     const hint = $("preweddingHint");
+    const counterText = $("preweddingCounterText");
     const ttl = $("preweddingTtl");
     const photos = config.media.preWeddingPhotos || [];
     if (!stack || !pin || !reel || photos.length < 2) return;
@@ -2294,6 +2298,10 @@
     let lastBgSquare = false;
     let hintVisible = false;
     let raf = 0;
+    let holdUntil = 0;
+    let holdY = 0;
+    let lastHeldIdx = -1;
+    const PHOTO_HOLD_MS = 500;
 
     let vw = window.innerWidth || 390;
     let vh = pin.clientHeight || window.innerHeight || 800;
@@ -2307,26 +2315,41 @@
     photos.forEach((p, i) => {
       const c = document.createElement("div");
       c.className = "prewedding-card";
-      c.style.zIndex = String(i + 1);
-      c.style.display = i === 0 ? "flex" : "none";
+      c.style.zIndex = String(n - i);
+      c.style.display = i < 4 ? "flex" : "none";
 
       const img = new Image();
       img.alt = p.alt || `Pre-Wedding Photo ${i + 1}`;
       img.decoding = "async";
-      if (i === 0) {
-        img.loading = "eager";
+      if (i < 4) {
+        img.loading = i === 0 ? "eager" : "lazy";
         img.src = p.src;
       } else {
         img.dataset.src = p.src;
       }
       c.appendChild(img);
+      if (i === 0) {
+        img.addEventListener("click", () => {
+          if (document.body.classList.contains("curtain-locked")) return;
+          if (curU < 0.98) {
+            const top = stack.getBoundingClientRect().top;
+            const baseY = window.scrollY + top;
+            const targetY = baseY + (1 / (n + 1)) * total;
+            animateScrollTo(targetY, 720);
+          }
+        });
+      }
       reel.appendChild(c);
       cards.push(c);
       imgs.push(img);
     });
 
+    if (counterText) {
+      counterText.textContent = `1 / ${n}`;
+    }
+
     function ensureLoaded(idx) {
-      for (let k = Math.max(0, idx); k <= Math.min(n - 1, idx + 2); k += 1) {
+      for (let k = Math.max(0, idx); k <= Math.min(n - 1, idx + 4); k += 1) {
         const im = imgs[k];
         if (im && im.dataset.src) {
           im.src = im.dataset.src;
@@ -2350,25 +2373,73 @@
       mt0 = Math.min(vh * 0.06, 44);
     }
 
+    // Pile offsets for cards stacked behind the active card (depth 0..3)
+    const PILE_SLOTS = [
+      { x: 0, y: 0, rot: 0, scale: 1 },
+      { x: 18, y: 12, rot: 5.5, scale: 0.955 },
+      { x: -18, y: 20, rot: -5.5, scale: 0.91 },
+      { x: 10, y: 28, rot: 3.2, scale: 0.865 }
+    ];
+
+    function smooth01(x) {
+      const c = Math.max(0, Math.min(1, x));
+      return c * c * (3 - 2 * c);
+    }
+
+    function samplePileSlot(depth) {
+      const d = Math.max(0, Math.min(3, depth));
+      const lo = Math.floor(d);
+      const hi = Math.min(3, lo + 1);
+      const t = smooth01(d - lo);
+      const a = PILE_SLOTS[lo];
+      const b = PILE_SLOTS[hi];
+      return {
+        x: a.x + (b.x - a.x) * t,
+        y: a.y + (b.y - a.y) * t,
+        rot: a.rot + (b.rot - a.rot) * t,
+        scale: a.scale + (b.scale - a.scale) * t
+      };
+    }
+
     function renderCards(yOffsetPx) {
       const base = Math.min(n - 2, Math.max(0, Math.floor(pos)));
       const f = pos - base;
       ensureLoaded(base);
+
+      if (counterText) {
+        const activeIdx = Math.min(n - 1, Math.round(pos));
+        counterText.textContent = `${activeIdx + 1} / ${n}`;
+      }
+
+      const peelEase = smooth01(f);
+      const peelFade = 1 - smooth01((f - 0.18) / 0.74);
 
       for (let i = 0; i < n; i += 1) {
         const c = cards[i];
         if (i === base) {
           c.style.display = "flex";
           c.style.willChange = "transform, opacity";
-          const s = 1 - 0.07 * f;
-          c.style.transform = `translate3d(0, ${yOffsetPx.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
-          c.style.opacity = f > 0.005 ? String(Math.max(0, 1 - f * 1.15).toFixed(3)) : "1";
-        } else if (i === base + 1 && f > 0.002) {
-          c.style.display = "flex";
-          c.style.willChange = "transform, opacity";
-          const slideY = (1 - f) * vh + yOffsetPx;
-          c.style.transform = `translate3d(0, ${slideY.toFixed(1)}px, 0)`;
-          c.style.opacity = f < 0.85 ? String(Math.min(1, f * 1.35).toFixed(3)) : "1";
+          const dir = i % 2 === 0 ? -1 : 1;
+          const liftY = yOffsetPx - peelEase * Math.min(vh * 0.68, 480);
+          const liftX = peelEase * dir * 32;
+          const liftRot = peelEase * dir * 8.5;
+          const liftScale = 1 + 0.025 * Math.sin(peelEase * Math.PI) - 0.04 * peelEase;
+          c.style.transform = `translate3d(${liftX.toFixed(1)}px, ${liftY.toFixed(1)}px, 0) rotate(${liftRot.toFixed(2)}deg) scale(${liftScale.toFixed(4)})`;
+          c.style.opacity = String(peelFade.toFixed(3));
+        } else if (i > base && i <= base + 4) {
+          const depth = (i - base) - peelEase;
+          if (depth <= 3.35) {
+            c.style.display = "flex";
+            c.style.willChange = "transform, opacity";
+            const slot = samplePileSlot(depth);
+            const y = yOffsetPx + slot.y;
+            c.style.transform = `translate3d(${slot.x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${slot.rot.toFixed(2)}deg) scale(${slot.scale.toFixed(4)})`;
+            const fadeIn = depth > 2.4 ? 1 - smooth01((depth - 2.4) / 0.9) : 1;
+            c.style.opacity = String(fadeIn.toFixed(3));
+          } else if (c.style.display !== "none") {
+            c.style.display = "none";
+            c.style.willChange = "auto";
+          }
         } else {
           if (c.style.display !== "none") {
             c.style.display = "none";
@@ -2427,8 +2498,7 @@
 
       const i = Math.min(Math.floor(t), n - 2);
       const f = t - i;
-      let g = Math.max(0, Math.min(1, (f - 0.06) / 0.88));
-      g = g * g * (3 - 2 * g);
+      const g = smooth01((f - 0.03) / 0.94);
       pos = i + g;
       renderCards(yOff);
     }
@@ -2442,18 +2512,18 @@
       isSnapping = false;
     }
 
-    function animateScrollTo(targetY) {
+    function animateScrollTo(targetY, customDuration) {
       cancelSnap();
       const startY = window.scrollY;
       const dist = targetY - startY;
       if (Math.abs(dist) < 2) return;
       isSnapping = true;
       const startTime = performance.now();
-      const duration = Math.min(280, Math.max(140, Math.abs(dist) * 0.45));
+      const duration = customDuration || Math.min(620, Math.max(360, Math.abs(dist) * 0.72));
 
       function step(now) {
         const p = Math.min(1, (now - startTime) / duration);
-        const eased = 1 - Math.pow(1 - p, 3);
+        const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
         window.scrollTo({ top: startY + dist * eased, behavior: "instant" });
         if (p < 1) {
           snapRaf = requestAnimationFrame(step);
@@ -2467,18 +2537,19 @@
 
     function snapIfHalfway() {
       if (touchActive || document.body.classList.contains("curtain-locked")) return;
+      if (performance.now() < holdUntil) return;
       if (curU <= 0.04 || curU >= n + 0.96) return;
 
       let targetU = null;
       const base = Math.floor(pos);
       const frac = pos - base;
 
-      if (frac > 0.01 && frac < 0.99) {
-        const threshold = lastDir >= 0 ? 0.08 : 0.92;
+      if (frac > 0.02 && frac < 0.98) {
+        const threshold = lastDir >= 0 ? 0.24 : 0.76;
         const targetIdx = frac >= threshold ? base + 1 : base;
         targetU = 1 + targetIdx;
       } else if (curU > 0.06 && curU < 0.94) {
-        targetU = curU >= (lastDir >= 0 ? 0.25 : 0.75) ? 1 : 0;
+        targetU = curU >= (lastDir >= 0 ? 0.3 : 0.7) ? 1 : 0;
       } else if (curU > n + 0.06 && curU < n + 0.94) {
         targetU = curU >= n + (lastDir >= 0 ? 0.35 : 0.65) ? n + 1 : n;
       }
@@ -2499,14 +2570,58 @@
       }
     }
 
+    function triggerPhotoHold(photoIdx) {
+      lastHeldIdx = photoIdx;
+      holdUntil = performance.now() + PHOTO_HOLD_MS;
+      const top = stack.getBoundingClientRect().top;
+      const baseY = window.scrollY + top;
+      holdY = baseY + ((1 + photoIdx) / (n + 1)) * total;
+      tarU = 1 + photoIdx;
+      cancelSnap();
+      if (Math.abs(window.scrollY - holdY) > 1) {
+        window.scrollTo({ top: holdY, behavior: "instant" });
+      }
+    }
+
     function syncTargetFromScroll() {
+      if (performance.now() < holdUntil) {
+        if (Math.abs(window.scrollY - holdY) > 1) {
+          window.scrollTo({ top: holdY, behavior: "instant" });
+        }
+        return;
+      }
+
       const top = stack.getBoundingClientRect().top;
       if (top < vh * 1.4) ensureLoaded(0);
       const raw = (-top / total) * (n + 1);
       const nextU = Math.max(0, Math.min(n + 1, raw));
-      if (Math.abs(nextU - tarU) > 0.0005) {
+
+      if (!isSnapping && Math.abs(nextU - tarU) > 0.0005) {
+        if (nextU > tarU) {
+          lastDir = 1;
+          for (let k = 1; k <= n - 1; k += 1) {
+            if (tarU < 1 + k && nextU >= 1 + k && lastHeldIdx !== k) {
+              triggerPhotoHold(k);
+              return;
+            }
+          }
+        } else {
+          lastDir = -1;
+          for (let k = n - 2; k >= 0; k -= 1) {
+            if (tarU > 1 + k && nextU <= 1 + k && lastHeldIdx !== k) {
+              triggerPhotoHold(k);
+              return;
+            }
+          }
+        }
+      } else if (Math.abs(nextU - tarU) > 0.0005) {
         lastDir = nextU > tarU ? 1 : -1;
       }
+
+      if (nextU < 0.85 || nextU > n + 0.15) {
+        lastHeldIdx = -1;
+      }
+
       tarU = nextU;
     }
 
@@ -2518,7 +2633,7 @@
       lastTickT = ts;
       const diff = tarU - curU;
       if (Math.abs(diff) > 0.0004) {
-        const alpha = 1 - Math.exp(-18 * dt);
+        const alpha = 1 - Math.exp(-10 * dt);
         apply(curU + diff * alpha);
         raf = requestAnimationFrame(tick);
       } else {
@@ -2541,7 +2656,7 @@
 
       if (!isSnapping) {
         cancelSnap();
-        snapT = setTimeout(snapIfHalfway, 220);
+        snapT = setTimeout(snapIfHalfway, 280);
       }
 
       if (hintVisible && hint) {
@@ -2553,12 +2668,23 @@
     }
 
     window.addEventListener("touchstart", () => { touchActive = true; cancelSnap(); }, { passive: true });
+    window.addEventListener("touchmove", (e) => {
+      if (performance.now() < holdUntil) {
+        e.preventDefault();
+      }
+    }, { passive: false });
     window.addEventListener("touchend", () => {
       touchActive = false;
       clearTimeout(snapT);
-      snapT = setTimeout(snapIfHalfway, 220);
+      snapT = setTimeout(snapIfHalfway, 280);
     }, { passive: true });
-    window.addEventListener("wheel", cancelSnap, { passive: true });
+    window.addEventListener("wheel", (e) => {
+      if (performance.now() < holdUntil) {
+        e.preventDefault();
+        return;
+      }
+      cancelSnap();
+    }, { passive: false });
 
     window.refreshPreWeddingReel = () => {
       measure();
@@ -2577,6 +2703,236 @@
   }
 
   // --------------------------------------------------------------------------
+  // Scroll & Tap Interactive Resting Rose Petals
+  // --------------------------------------------------------------------------
+  function initInteractivePetals() {
+    const layer = $("interactivePetals");
+    if (!layer) return;
+
+    // Clustered like real rose petals resting on the invitation edges & corners
+    const specs = [
+      { src: "petal-1.png", rx: 0.04, ry: 0.13, baseRot: -28, size: 96, depth: 0.65, swayX: 22, travelY: 42 },
+      { src: "petal-2.png", rx: 0.96, ry: 0.24, baseRot: 36, size: 92, depth: 0.8, swayX: -24, travelY: 54 },
+      { src: "petal-3.png", rx: 0.02, ry: 0.48, baseRot: 22, size: 78, depth: 0.52, swayX: 18, travelY: 36 },
+      { src: "petal-4.png", rx: 0.97, ry: 0.61, baseRot: -42, size: 98, depth: 0.9, swayX: -22, travelY: 58 },
+      // Overlapping bottom-left pair (like the photo)
+      { src: "petal-5.png", rx: 0.06, ry: 0.86, baseRot: -18, size: 102, depth: 0.72, swayX: 20, travelY: 46 },
+      { src: "petal-6.png", rx: 0.16, ry: 0.92, baseRot: 28, size: 88, depth: 0.95, swayX: 16, travelY: 38 },
+      // Bottom-right accent
+      { src: "petal-7.png", rx: 0.92, ry: 0.89, baseRot: -32, size: 90, depth: 0.78, swayX: -20, travelY: 44 }
+    ];
+
+    let vw = window.innerWidth || 390;
+    let vh = window.innerHeight || 800;
+    let lastScrollY = window.scrollY || 0;
+    let scrollVel = 0;
+    let rafId = 0;
+    let lastT = 0;
+    const glints = [];
+
+    function spawnGlints(cx, cy) {
+      for (let g = 0; g < 4; g += 1) {
+        const dot = document.createElement("span");
+        dot.className = "interactive-petal-glint";
+        layer.appendChild(dot);
+        const angle = (Math.PI * 2 * g) / 4 + Math.random() * 0.9;
+        const speed = 45 + Math.random() * 55;
+        glints.push({
+          el: dot,
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 24,
+          life: 0,
+          maxLife: 0.55 + Math.random() * 0.25
+        });
+      }
+    }
+
+    const petals = specs.map((spec, idx) => {
+      const img = new Image();
+      img.src = spec.src;
+      img.alt = "";
+      img.className = "interactive-petal";
+      img.decoding = "async";
+      img.loading = "lazy";
+      const mobileScale = vw < 600 ? 0.68 : 1;
+      const w = Math.round(spec.size * mobileScale);
+      img.style.width = `${w}px`;
+      img.style.zIndex = String(10 + idx);
+
+      const state = {
+        el: img,
+        spec,
+        w,
+        ox: 0,
+        oy: 0,
+        or: 0,
+        vx: 0,
+        vy: 0,
+        vr: 0,
+        lift: 0,
+        vLift: 0,
+        phase: idx * 1.2
+      };
+
+      function nudge(strength, withGlints) {
+        const dirX = spec.rx < 0.5 ? 1 : -1;
+        state.vx += dirX * (130 + Math.random() * 90) * strength;
+        state.vy += (-95 - Math.random() * 75) * strength;
+        state.vr += (Math.random() > 0.5 ? 1 : -1) * (190 + Math.random() * 140) * strength;
+        state.vLift += 3.8 * strength;
+        if (withGlints) {
+          const rect = img.getBoundingClientRect();
+          spawnGlints(rect.left + rect.width * 0.5, rect.top + rect.height * 0.5);
+        }
+        wake();
+      }
+
+      img.addEventListener("pointerdown", (e) => {
+        e.stopPropagation();
+        nudge(1.25, true);
+      });
+
+      img.addEventListener("pointerenter", () => {
+        nudge(0.7, false);
+      });
+
+      layer.appendChild(img);
+      return state;
+    });
+
+    function isStopped() {
+      return (
+        document.body.classList.contains("final-day") ||
+        document.body.classList.contains("countdown-over")
+      );
+    }
+
+    function render(now) {
+      rafId = 0;
+      if (isStopped()) {
+        lastT = 0;
+        return;
+      }
+      const dt = Math.min(0.05, Math.max(0.001, (now - (lastT || now)) / 1000));
+      lastT = now;
+
+      const sy = window.scrollY || 0;
+      const rawDelta = sy - lastScrollY;
+      lastScrollY = sy;
+
+      // Smooth scroll velocity for airy petal flutter
+      scrollVel = scrollVel * Math.exp(-6.5 * dt) + rawDelta * 1.55;
+      scrollVel = Math.max(-220, Math.min(220, scrollVel));
+
+      const docH = Math.max(1, document.documentElement.scrollHeight - vh);
+      const scrollNorm = Math.max(0, Math.min(1, sy / docH));
+      const scrollRad = sy * 0.0026;
+      let active = Math.abs(scrollVel) > 0.12 || glints.length > 0;
+
+      // Update tap glints
+      for (let g = glints.length - 1; g >= 0; g -= 1) {
+        const gl = glints[g];
+        gl.life += dt;
+        if (gl.life >= gl.maxLife) {
+          gl.el.remove();
+          glints.splice(g, 1);
+          continue;
+        }
+        gl.x += gl.vx * dt;
+        gl.y += gl.vy * dt;
+        gl.vy += 60 * dt;
+        const p = gl.life / gl.maxLife;
+        const sc = 1 - p * 0.65;
+        gl.el.style.opacity = String((1 - p).toFixed(2));
+        gl.el.style.transform = `translate3d(${gl.x.toFixed(1)}px, ${gl.y.toFixed(1)}px, 0) scale(${sc.toFixed(2)})`;
+      }
+
+      for (let i = 0; i < petals.length; i += 1) {
+        const p = petals[i];
+        const s = p.spec;
+
+        // Scroll-driven organic glide, rotation & 3D curl
+        const scrollDriftX = Math.sin(scrollRad * s.depth + p.phase) * s.swayX;
+        const scrollDriftY = Math.sin(scrollNorm * Math.PI * 2 * s.depth + p.phase) * s.travelY;
+        const scrollTilt = Math.sin(scrollRad * 1.15 + p.phase) * 18 + scrollVel * 0.16 * (i % 2 === 0 ? 1 : -1);
+
+        // Apply breeze impulse from scrolling
+        if (Math.abs(rawDelta) > 0.4) {
+          const flutter = Math.max(-22, Math.min(22, rawDelta * 0.3));
+          p.vy -= flutter * s.depth * 2.1;
+          p.vx += Math.sin(p.phase + scrollRad) * Math.abs(flutter) * 1.6;
+          p.vr += flutter * (i % 2 === 0 ? 1.8 : -1.8);
+          p.vLift += Math.min(1.4, Math.abs(flutter) * 0.07);
+        }
+
+        // Spring-damper back to resting position
+        const kSpring = 15;
+        const damping = 4.6;
+        p.vx += (-kSpring * p.ox - damping * p.vx) * dt;
+        p.vy += (-kSpring * p.oy - damping * p.vy) * dt;
+        p.vr += (-kSpring * p.or - damping * p.vr) * dt;
+        p.vLift += (-20 * p.lift - 6.0 * p.vLift) * dt;
+
+        p.ox += p.vx * dt;
+        p.oy += p.vy * dt;
+        p.or += p.vr * dt;
+        p.lift = Math.max(0, Math.min(1, p.lift + p.vLift * dt));
+
+        const isLifted = p.lift > 0.16;
+        p.el.classList.toggle("is-lifted", isLifted);
+
+        if (
+          Math.abs(p.ox) > 0.08 || Math.abs(p.oy) > 0.08 || Math.abs(p.or) > 0.08 ||
+          Math.abs(p.vx) > 0.15 || Math.abs(p.vy) > 0.15 || Math.abs(p.vr) > 0.15 ||
+          p.lift > 0.01
+        ) {
+          active = true;
+        }
+
+        const baseX = s.rx * vw - p.w * 0.5;
+        const baseY = s.ry * vh - p.w * 0.5;
+        const x = baseX + scrollDriftX + p.ox;
+        const y = baseY + scrollDriftY + p.oy;
+        const rot = s.baseRot + scrollTilt + p.or;
+        const tiltX = Math.max(-28, Math.min(28, scrollVel * 0.18 + p.vy * 0.09));
+        const tiltY = Math.max(-22, Math.min(22, p.vx * 0.08));
+        const sc = 1 + p.lift * 0.14;
+
+        p.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) rotateX(${tiltX.toFixed(1)}deg) rotateY(${tiltY.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      }
+
+      if (active) {
+        rafId = requestAnimationFrame(render);
+      } else {
+        lastT = 0;
+      }
+    }
+
+    function wake() {
+      if (isStopped()) return;
+      if (!rafId) {
+        rafId = requestAnimationFrame(render);
+      }
+    }
+
+    window.addEventListener("scroll", wake, { passive: true });
+    window.addEventListener("resize", () => {
+      vw = window.innerWidth || 390;
+      vh = window.innerHeight || 800;
+      const mobileScale = vw < 600 ? 0.68 : 1;
+      petals.forEach((p) => {
+        p.w = Math.round(p.spec.size * mobileScale);
+        p.el.style.width = `${p.w}px`;
+      });
+      wake();
+    });
+
+    wake();
+  }
+
+  // --------------------------------------------------------------------------
   // Bootstrap
   // --------------------------------------------------------------------------
   renderInvitation();
@@ -2592,4 +2948,5 @@
   initActions();
   initCustomizer();
   initPreWeddingReel();
+  initInteractivePetals();
 })();
